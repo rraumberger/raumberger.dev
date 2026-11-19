@@ -3,7 +3,7 @@ layout: post
 title:  NGC281 - Pacman Nebula - Reprocessed
 description: Now that looks way better
 date:   2023-12-31 14:00:00 +0100
-image:  '/images/20231231_ngc281_reprocessed.png'
+image:  '/images/20231231_ngc281_reprocessed_1200.webp'
 tags:   [astrophotography]
 ---
 
@@ -15,8 +15,8 @@ NGC281 remains on my list for recapturing.
 
 <div class="gallery-box">
   <div class="gallery">
-    <img src="/images/20231231_ngc281_reprocessed.png">
-    <img src="/images/20231208_ngc281_processed.png">
+    <a href="https://www.astrobin.com/5tnbe8/" target="_blank" rel="noopener" title="View full resolution on Astrobin"><img src="/images/20231231_ngc281_reprocessed_2000.webp" alt="NGC281 - Pacman Nebula - Reprocessed"></a>
+    <a href="https://www.astrobin.com/5tnbe8/" target="_blank" rel="noopener" title="View full resolution on Astrobin"><img src="/images/20231208_ngc281_processed_2000.webp" alt="NGC281 - Pacman Nebula (original processing)"></a>
   </div>
 </div>
 

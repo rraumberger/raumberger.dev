@@ -35,13 +35,21 @@ layout: post
 title:  IC1805 - Heart Nebula
 description: Short teaser line
 date:   2024-01-04 14:00:00 +0100
-image:  '/images/20240104_ic1805.png'   # hero image shown on the post and in listings
+image:  '/images/20240104_ic1805_1200.webp'   # hero image shown on the post, in listings and as og:image
 tags:   [astrophotography]
 ---
 ```
 
-- Images go in `images/`, named `YYYYMMDD_object[_variant].ext`, and are referenced with absolute paths (`/images/...`).
-- Posts use raw HTML for galleries, e.g. `<div class="gallery-box"><div class="gallery"><img src="..."></div></div>`. Copy the pattern from an existing astrophotography post.
+- **Astrophotos are never committed at full resolution.** Full-res originals (12-26 MB PNGs) live outside the repo, currently in `../raumberger.dev-originals/`, and visitors get the full image from the post's Astrobin page. For each image, generate two reduced WebPs with libvips and commit only those:
+  ```bash
+  for w in 1200 2000; do vipsthumbnail IMG.png -s ${w}x${w} -o IMG_$w.webp[Q=82,effort=6,strip]; done
+  ```
+  `_1200.webp` is for the front-matter `image` (hero, home cards, related posts, og:image). `_2000.webp` is for the in-post gallery.
+- Naming: `YYYYMMDD_object[_variant]_<width>.webp`, referenced with absolute paths (`/images/...`).
+- Gallery images link to Astrobin instead of zooming. Wrap each one like this, with the post's Astrobin id:
+  `<a href="https://www.astrobin.com/ID/" target="_blank" rel="noopener" title="View full resolution on Astrobin"><img src="/images/NAME_2000.webp" alt="..."></a>`.
+  `common.js` excludes images inside links from the Lightense zoom, so plain unlinked images still zoom.
+- Galleries use raw HTML, e.g. `<div class="gallery-box"><div class="gallery">...</div></div>`. Copy the pattern from an existing astrophotography post.
 - Read time is computed in `_layouts/post.html` (about 180 words per minute).
 - Tags feed the `/tags/` page (client-filtered with `?tag=`) and related posts (`_includes/related-posts.html`, matched on shared tags).
 - Search is client-side. `search.json` renders every post, including a pre-built HTML card, and Simple Jekyll Search filters it. If you change the post card markup in `index.html` or the includes, update `search.json` to match.
