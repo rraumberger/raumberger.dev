@@ -1,7 +1,7 @@
 ---
 layout: default
 #title: Contact Me
-permalink: /contact/thanks
+permalink: /contact/thanks/
 image: '/images/background.svg'
 og_image: '/images/background-og.jpg'
 ---
