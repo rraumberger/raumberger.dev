@@ -1,6 +1,8 @@
 /* Buttons */
 .button {
-  display: inline-block;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
   white-space: nowrap;
   vertical-align: middle;
   font: inherit;
@@ -25,7 +27,7 @@
     background-color: $blue-dark;
     &:hover {
       color: $dark;
-      background-color: darken($brand-color, 5%);
+      background-color: $button-background-hover;
     }
   }
 
@@ -50,5 +52,21 @@
   &--big {
     display: block;
     width: 100%;
+  }
+
+  &--loading {
+    &::after {
+      content: "";
+      display: block;
+      height: 16px;
+      width: 16px;
+      margin-left: 8px;
+      border: 2px solid $white;
+      border-radius: 50%;
+      border-top-color: transparent;
+      border-right-color: transparent;
+      -webkit-animation: spin var(--global-transition) infinite linear;
+      animation: spin .5s infinite linear;
+    }
   }
 }

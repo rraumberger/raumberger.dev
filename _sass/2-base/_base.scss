@@ -137,6 +137,47 @@ pre {
   white-space: pre-wrap;
   word-wrap: break-word;
   word-break: break-all;
+
+  &.highlight {
+    &:hover {
+      button {
+        opacity: 1;
+      }
+    }
+  }
+
+  &.highlight>button {
+    opacity: 0;
+
+    &:hover {
+      opacity: 1;
+      background-color: $button-background-hover;
+    }
+  }
+
+  &.highlight>button:active,
+  &.highlight>button:focus {
+    opacity: 1;
+  }
+
+  button {
+    position: absolute;
+    right: 15px;
+    top: 15px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-family: $base-font-family;
+    font-size: 14px;
+    line-height: 1;
+    font-weight: 700;
+    outline: none;
+    border: none;
+    color: $dark;
+    background-color: $white;
+    opacity: 0;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
 }
 
 code[class*=language-], pre[class*=language-] {
