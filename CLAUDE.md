@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Source for https://raumberger.dev, Richard Raumberger's personal blog (software development and astrophotography). It is a static **Jekyll** site (Ruby 3.3.5, kramdown, based on the "Norlin" theme v1.6 by Anvod Studio, see the header of `_includes/main.scss`) deployed to AWS S3.
+Source for https://raumberger.dev, Richard Raumberger's personal blog (software development and astrophotography). It is a static **Jekyll** site (Ruby 3.4.10, kramdown, based on the "Norlin" theme v1.6 by Anvod Studio, see the header of `_includes/main.scss`) deployed to AWS S3.
 
 ## Commands
 
@@ -49,15 +49,14 @@ tags:   [astrophotography]
 
 ## Deployment
 
-`.github/workflows/publish.yml` runs on every push to `main` (and manually). It builds with `JEKYLL_ENV=production`, uploads `_site/`, then syncs it to an S3 bucket in `eu-central-1` with `--acl public-read --delete`. The bucket and credentials come from repo secrets. **Pushing to `main` publishes the site immediately**, so don't push or commit to `main` without being asked.
+`.github/workflows/publish.yml` runs on every push to `main` (and manually). It builds with `JEKYLL_ENV=production`, uploads `_site/`, then syncs it with `aws s3 sync --acl public-read --delete` (after `aws-actions/configure-aws-credentials`) to an S3 bucket in `eu-central-1`. The bucket and credentials come from repo secrets. **Pushing to `main` publishes the site immediately**, so don't push or commit to `main` without being asked.
 
 ## Gotchas
 
 - `_site/`, `.jekyll-cache/` and `vendor/` are gitignored. `Gemfile.lock` is listed in `.gitignore` but is tracked anyway, so running `bundle install` modifies it. Don't commit lockfile changes unless asked.
-- Gems are unpinned in `Gemfile`, so CI and local builds can resolve different versions.
+- Gems are unpinned in `Gemfile`, but `Gemfile.lock` is tracked and CI uses it, so run `bundle update` deliberately and check the build.
 - `contact.email` in `_data/settings.yml` is not an email address. It is the Formspree form ID (`xyyqawdn`), and `_pages/contact.html` builds `https://formspree.io/f/<id>` from it. Don't replace it with an address.
 - Google Analytics is only included if `google-analytics` is set in `settings.yml`, and it currently isn't. Disqus comments appear on posts via `disqus-identifier`. Mailchimp is disabled.
 - The theme was upgraded in place (see the git history for past "update to norlin" commits; upstream ships it as a zip with a `_CHANGELOG.md` listing changed files). Prefer small, local edits to theme files, so future theme upgrades stay easy to merge.
 - Theme upgrade recipe: upstream v1.6 renamed `_sass/` to `css/` (no underscore prefixes, `{% include_relative %}` instead of `@import`, linked `/css/main.css`). This site deliberately keeps the old layout, with `_sass/` partials imported from `_includes/main.scss` and inlined by `head.html` via `scssify`. When upgrading, copy upstream partials into `_sass/` under their underscore-prefixed names and don't take upstream `head.html`, `_config.yml`, `_data/settings.yml`, `footer.html`, `default.html` (cookie consent), pages, `index.html` or `404.html` wholesale.
-- Local builds on Ruby 3.4 fail without `csv`, `logger` and `base64` gems (the project targets 3.3.5). CI is unaffected.
 - Recent history style: short lowercase commit messages (e.g. "add missing image").
