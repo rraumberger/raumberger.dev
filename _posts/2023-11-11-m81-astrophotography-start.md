@@ -3,7 +3,7 @@ layout: post
 title:  M81 - Bode's Galaxy
 description: First Astrophoto taken
 date:   2023-11-11 19:00:00 +0100
-image:  '/images/20231111_m81_processed.jpg'
+image:  '/images/20231111_m81_processed_1200.webp'
 tags:   [astrophotography]
 ---
 
@@ -20,8 +20,8 @@ Next time I'll make sure to take proper flat frames for each filter used and giv
 
 <div class="gallery-box">
   <div class="gallery">
-    <img src="/images/20231111_m81_annotated.jpg">
-    <img src="/images/20231111_m81_processed.jpg">
+    <img src="/images/20231111_m81_annotated_2000.webp" alt="M81 - Bode's Galaxy, annotated">
+    <img src="/images/20231111_m81_processed_2000.webp" alt="M81 - Bode's Galaxy">
   </div>
 </div>
 
