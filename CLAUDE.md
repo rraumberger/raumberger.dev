@@ -21,7 +21,7 @@ There are no tests or linters. Verify changes by building and checking the outpu
 - `_layouts/` – `default` (base shell), `page`, `post`.
 - `_includes/` – partials (head, header, footer, hero, navigation, search, pagination, related and featured posts, footer widgets, cookie consent, Google Analytics, Disqus, JS includes).
 - `_sass/` – ITCSS-style SCSS split into `0-settings`, `1-tools`, `2-base`, `3-modules`, `4-layouts`. `_includes/main.scss` is the entry point and imports them.
-- `js/` – `common.js` (menu, search overlay and scroll-to-top handlers, about 125 lines) and `scripts.js`. `scripts.js` is a minified bundle of third-party libraries (Lightense image zoom, reframe.js, vanilla-lazyload, Simple Jekyll Search). Don't hand-edit it. `_includes/javascripts.html` loads both files and initialises search.
+- `js/` – `common.js` (menu, search overlay and scroll-to-top handlers, about 125 lines) and `scripts.js`. `scripts.js` is a minified bundle of third-party libraries (Lightense image zoom, reframe.js, vanilla-lazyload, Simple Jekyll Search). Don't hand-edit it. Versions are in each section's header comment. Search uses the maintained `sylhare/Simple-Jekyll-Search` fork (the original is archived), which is published on GitHub only, so take `dest/simple-jekyll-search.min.js` from a release tag. `_includes/javascripts.html` loads both files and initialises search.
 - `images/` – post images and site artwork. Root-level favicons and `site.webmanifest` are static assets.
 - `index.html` (paginated home), `feed.xml` (RSS), `search.json` (client-side search index), `404.html`.
 
