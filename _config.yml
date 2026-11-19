@@ -29,6 +29,7 @@ include:
 exclude:
   - .gitignore
   - README.md
+  - CLAUDE.md
   - styleguide.md
 
 sass:

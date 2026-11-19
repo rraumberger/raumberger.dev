@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Source for https://raumberger.dev, Richard Raumberger's personal blog (software development and astrophotography). It is a static **Jekyll** site (Ruby 3.3.5, kramdown, based on the "Norlin" theme v1.5 by Anvod Studio, see the header of `_includes/main.scss`) deployed to AWS S3.
+Source for https://raumberger.dev, Richard Raumberger's personal blog (software development and astrophotography). It is a static **Jekyll** site (Ruby 3.3.5, kramdown, based on the "Norlin" theme v1.6 by Anvod Studio, see the header of `_includes/main.scss`) deployed to AWS S3.
 
 ## Commands
 
@@ -53,9 +53,11 @@ tags:   [astrophotography]
 
 ## Gotchas
 
-- `_site/`, `.jekyll-cache/`, `vendor/` and `Gemfile.lock` are gitignored. Don't commit them, even though `Gemfile.lock` exists locally.
+- `_site/`, `.jekyll-cache/` and `vendor/` are gitignored. `Gemfile.lock` is listed in `.gitignore` but is tracked anyway, so running `bundle install` modifies it. Don't commit lockfile changes unless asked.
 - Gems are unpinned in `Gemfile`, so CI and local builds can resolve different versions.
 - `contact.email` in `_data/settings.yml` is not an email address. It is the Formspree form ID (`xyyqawdn`), and `_pages/contact.html` builds `https://formspree.io/f/<id>` from it. Don't replace it with an address.
 - Google Analytics is only included if `google-analytics` is set in `settings.yml`, and it currently isn't. Disqus comments appear on posts via `disqus-identifier`. Mailchimp is disabled.
-- The theme was upgraded in place (recent commits: "update to norlin 1.5"). Prefer small, local edits to theme files, so future theme upgrades stay easy to merge.
+- The theme was upgraded in place (see the git history for past "update to norlin" commits; upstream ships it as a zip with a `_CHANGELOG.md` listing changed files). Prefer small, local edits to theme files, so future theme upgrades stay easy to merge.
+- Theme upgrade recipe: upstream v1.6 renamed `_sass/` to `css/` (no underscore prefixes, `{% include_relative %}` instead of `@import`, linked `/css/main.css`). This site deliberately keeps the old layout, with `_sass/` partials imported from `_includes/main.scss` and inlined by `head.html` via `scssify`. When upgrading, copy upstream partials into `_sass/` under their underscore-prefixed names and don't take upstream `head.html`, `_config.yml`, `_data/settings.yml`, `footer.html`, `default.html` (cookie consent), pages, `index.html` or `404.html` wholesale.
+- Local builds on Ruby 3.4 fail without `csv`, `logger` and `base64` gems (the project targets 3.3.5). CI is unaffected.
 - Recent history style: short lowercase commit messages (e.g. "add missing image").
