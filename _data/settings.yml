@@ -21,7 +21,7 @@ menu-settings:
 # Author Settings
 author:
   name: Richard Raumberger
-  avatar: '/images/background.png'
+  avatar: '/images/background.svg'
 
 
 #-------------------------------
@@ -29,7 +29,7 @@ author:
 hero:
   title: Richard Raumberger
   description: Software Developer and Hobby Astrophotograph
-  image: '/images/background.png'
+  image: '/images/background.svg'
 
 
 #-------------------------------

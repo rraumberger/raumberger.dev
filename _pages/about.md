@@ -2,7 +2,8 @@
 layout: page
 title: About
 permalink: /about/
-image: '/images/background.png'
+image: '/images/background.svg'
+og_image: '/images/background-og.jpg'
 ---
 
 Welcome to my blog fellow Internet user.
