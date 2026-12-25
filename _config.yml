@@ -22,6 +22,11 @@ defaults:
       path: '_pages'
     values:
       permalink: /:basename:output_ext
+  # standalone page next to the blog, not listed in the blog's sitemap
+  - scope:
+      path: 'bergwetter'
+    values:
+      sitemap: false
 
 include:
   - _pages

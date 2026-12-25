@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0f2238">
+  <title>Bergwetter – Wetter für Gipfel und Touren in den Alpen</title>
+  <meta name="description" content="Bergwetter für die Alpen: Temperatur, Höhenwind, Nullgradgrenze und Warnungen für Wanderungen, Skitouren und Klettern.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="lib/bootstrap.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="lib/chart.umd.min.js" defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1><img src="icon.svg" alt="" width="36" height="36"> Bergwetter</h1>
+
+      <div class="search">
+        <label for="q" class="visually-hidden">Berg oder Ort in den Alpen suchen</label>
+        <div class="search-row">
+          <input id="q" class="form-control" type="search" placeholder="Berg oder Ort suchen …" autocomplete="off" spellcheck="false"
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results">
+          <button id="gps" type="button" class="btn-top" aria-label="Meinen Standort verwenden" title="Meinen Standort verwenden"></button>
+        </div>
+        <ul id="results" role="listbox" aria-label="Suchergebnisse" hidden></ul>
+        <p id="search-status" class="search-status" role="status"></p>
+      </div>
+
+      <ul id="favorites" class="chips" aria-label="Favoriten"></ul>
+    </div>
+  </header>
+
+  <noscript><p class="wrap notice">Für Bergwetter muss JavaScript aktiviert sein.</p></noscript>
+
+  <main class="wrap">
+    <div class="place">
+      <div>
+        <h2 id="place-name">Zugspitze</h2>
+        <p id="place-info"></p>
+        <p id="place-age"></p>
+      </div>
+      <button id="fav" type="button" class="btn-plain" aria-pressed="false" hidden></button>
+    </div>
+
+    <div id="notice" class="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button id="retry" type="button" class="btn-plain">Erneut laden</button>
+    </div>
+
+    <div id="content" hidden>
+      <section class="levels" aria-labelledby="levels-title">
+        <h3 id="levels-title">Höhenstufe</h3>
+        <div id="level-buttons" class="level-buttons" role="group" aria-labelledby="levels-title"></div>
+        <div id="slider-box">
+          <label for="slider">Freie Höhe: <output id="slider-value" for="slider"></output></label>
+          <input id="slider" type="range" class="form-range" step="50">
+        </div>
+        <p id="level-status" class="level-status" role="status"></p>
+      </section>
+
+      <div class="columns">
+        <div class="col-a">
+          <section aria-labelledby="warn-title">
+            <div class="head-row">
+              <h3 id="warn-title">Warnungen</h3>
+              <div class="segmented" role="group" aria-label="Zeitraum für Warnungen">
+                <button type="button" data-window="12" aria-pressed="true">12 h</button>
+                <button type="button" data-window="24" aria-pressed="false">24 h</button>
+                <button type="button" data-window="48" aria-pressed="false">48 h</button>
+              </div>
+            </div>
+            <div id="warnings" aria-live="polite"></div>
+          </section>
+
+          <section class="current" aria-labelledby="current-title">
+            <h3 id="current-title">Aktuell</h3>
+            <div id="current"></div>
+          </section>
+        </div>
+
+        <div class="col-b">
+          <section class="card-box" aria-labelledby="chart-title">
+            <h3 id="chart-title">Nächste 48 Stunden</h3>
+            <div class="tabs" role="tablist" aria-label="Diagramm wählen">
+              <button type="button" role="tab" id="tab-temp" data-tab="temp" aria-controls="chart-panel" aria-selected="true">Temperatur</button>
+              <button type="button" role="tab" id="tab-precip" data-tab="precip" aria-controls="chart-panel" aria-selected="false" tabindex="-1">Niederschlag</button>
+              <button type="button" role="tab" id="tab-wind" data-tab="wind" aria-controls="chart-panel" aria-selected="false" tabindex="-1">Wind</button>
+            </div>
+            <div id="chart-panel" role="tabpanel" aria-labelledby="tab-temp">
+              <ul id="legend" class="legend"></ul>
+              <div class="chart-box"><canvas id="chart" role="img"></canvas></div>
+              <details id="table-box">
+                <summary>Werte als Tabelle</summary>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Stundenwerte"><table id="table" class="table table-sm"></table></div>
+              </details>
+            </div>
+          </section>
+
+          <section class="card-box" aria-labelledby="days-title">
+            <h3 id="days-title">7 Tage</h3>
+            <ul id="days" class="days"></ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="wrap">
+    <p><strong>Kein Ersatz für den amtlichen Bergwetterbericht und den Lawinenlagebericht.</strong>
+      Alle Werte sind Modellprognosen und können vor Ort deutlich abweichen.</p>
+    <p><a href="https://open-meteo.com/" rel="noopener">Weather data by Open-Meteo.com</a>,
+      Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="noopener">CC BY 4.0</a>.
+      Ortsnamen: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a>.</p>
+    <p><strong>Datenschutz:</strong> Für die Abfragen werden deine IP-Adresse, deine Suchbegriffe und die abgefragten Koordinaten
+      (auch die deines GPS-Standorts) an Open-Meteo übertragen. Favoriten und zuletzt geladene Daten bleiben auf deinem Gerät.</p>
+  </footer>
+</body>
+</html>

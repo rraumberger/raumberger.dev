@@ -1,0 +1,163 @@
+import { RED_KMH, YELLOW_KMH, ZONE, berlinParts, freeWindAt } from './logic.js';
+
+const weekday = new Intl.DateTimeFormat('de-DE', { timeZone: ZONE, weekday: 'short' });
+const hourLabel = (ms) => `${String(berlinParts(ms).hour).padStart(2, '0')} Uhr`;
+const fmt = (v, digits = 0) => (typeof v === 'number' ? v.toLocaleString('de-DE', { maximumFractionDigits: digits }) : '–');
+
+const COLORS = { temp: '#b4232a', gust: '#0b4f8a', free: '#6a1b9a', rain: '#0d47a1', snow: '#3d8fbf', prob: '#37474f' };
+
+export function chartSeries(tab, slots, wind, height) {
+  if (tab === 'temp') {
+    return [{ label: 'Temperatur', unit: '°C', color: COLORS.temp, data: slots.map((s) => s.temp), digits: 1 }];
+  }
+  if (tab === 'precip') {
+    // Water equivalent in mm for both, so that the stacked bars share one unit.
+    const liquid = slots.map((s) => s.rain);
+    return [
+      { label: 'Regen', unit: 'mm', color: COLORS.rain, data: liquid, type: 'bar', digits: 1 },
+      { label: 'Schnee (Wasserwert)', unit: 'mm', color: COLORS.snow, type: 'bar', digits: 1,
+        data: slots.map((s) => (s.snow > 0 ? Math.max(0, (s.precipitation ?? 0) - s.rain) : 0)) },
+      { label: 'Wahrscheinlichkeit', unit: '%', color: COLORS.prob, data: slots.map((s) => s.probability), axis: 'percent', dashed: true },
+    ];
+  }
+  const series = [{ label: 'Böen', unit: 'km/h', color: COLORS.gust, data: slots.map((s) => s.gust) }];
+  if (height != null) {
+    const free = slots.map((s) => freeWindAt(wind, height, s.time)?.speed ?? null);
+    if (free.some((v) => v !== null)) series.push({ label: 'Höhenwind', unit: 'km/h', color: COLORS.free, data: free, dashed: true });
+  }
+  return series;
+}
+
+export function renderLegend(list, tab, series) {
+  const items = series.map((s) => ({ text: `${s.label} (${s.unit})`, color: s.color, shape: s.type === 'bar' ? 'box' : s.dashed ? 'dashed' : '' }));
+  if (tab === 'wind') {
+    items.push({ text: `Grenze ${YELLOW_KMH}`, color: '#8a6d00', shape: 'dashed' }, { text: `Sturm ${RED_KMH}`, color: '#a80f17', shape: 'dashed' });
+  }
+  list.replaceChildren(...items.map((item) => {
+    const li = document.createElement('li');
+    const mark = document.createElement('i');
+    mark.className = item.shape;
+    mark.style.color = item.color;
+    li.append(mark, item.text);
+    return li;
+  }));
+}
+
+const guides = {
+  id: 'guides',
+  beforeDatasetsDraw(chart, args, opts) {
+    const { ctx, chartArea: a, scales: { x, y } } = chart;
+    const line = (x1, y1, x2, y2, color, width, dash = []) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    };
+    ctx.save();
+    ctx.font = 'bold 12px system-ui, sans-serif';
+    ctx.fillStyle = '#0f2238';
+    opts.times.forEach((t, i) => {
+      if (berlinParts(t).hour !== 0) return;
+      const px = x.getPixelForValue(i);
+      line(px, a.top, px, a.bottom, '#3d5068', 2);
+      if (px < a.right - 20) ctx.fillText(weekday.format(t), px + 4, a.top + 12);
+    });
+    if (opts.zero) line(a.left, y.getPixelForValue(0), a.right, y.getPixelForValue(0), '#0f2238', 2);
+    if (opts.thresholds) {
+      line(a.left, y.getPixelForValue(YELLOW_KMH), a.right, y.getPixelForValue(YELLOW_KMH), '#8a6d00', 2, [6, 4]);
+      line(a.left, y.getPixelForValue(RED_KMH), a.right, y.getPixelForValue(RED_KMH), '#a80f17', 2, [6, 4]);
+    }
+    ctx.restore();
+  },
+};
+
+let chart = null;
+
+export function renderChart(canvas, tab, slots, series) {
+  chart?.destroy();
+  chart = null;
+  if (!window.Chart) return;
+  const times = slots.map((s) => s.time);
+  const tickFont = { size: 12, weight: 'bold' };
+  const scales = {
+    x: {
+      stacked: true,
+      grid: { display: false },
+      ticks: {
+        color: '#0b1420', font: tickFont, maxRotation: 0, autoSkip: false,
+        callback: (value, i) => (berlinParts(times[i]).hour % 6 === 0 ? String(berlinParts(times[i]).hour).padStart(2, '0') : null),
+      },
+    },
+    y: {
+      stacked: tab === 'precip',
+      ticks: { color: '#0b1420', font: tickFont },
+      grid: { color: '#d5dde6' },
+      ...(tab === 'temp' && { suggestedMin: 0, suggestedMax: 0 }),
+      ...(tab === 'wind' && { min: 0, suggestedMax: RED_KMH + 10 }),
+      ...(tab === 'precip' && { min: 0, suggestedMax: 2 }),
+    },
+  };
+  if (tab === 'precip') {
+    scales.percent = { position: 'right', min: 0, max: 100, grid: { display: false }, ticks: { color: '#37474f', font: tickFont, callback: (v) => `${v}%` } };
+  }
+  chart = new window.Chart(canvas, {
+    data: {
+      labels: times.map((t) => `${weekday.format(t)} ${hourLabel(t)}`),
+      datasets: series.map((s) => ({
+        type: s.type ?? 'line',
+        label: `${s.label} (${s.unit})`,
+        data: s.data,
+        yAxisID: s.axis ?? 'y',
+        borderColor: s.color,
+        backgroundColor: s.color,
+        borderWidth: s.type === 'bar' ? 0 : 3,
+        borderDash: s.dashed ? [6, 4] : [],
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        stack: s.type === 'bar' ? 'precip' : s.label,
+        order: s.type === 'bar' ? 2 : 1,
+      })),
+    },
+    options: {
+      maintainAspectRatio: false,
+      animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 250 },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        guides: { times, zero: tab === 'temp', thresholds: tab === 'wind' },
+      },
+      scales,
+    },
+    plugins: [guides],
+  });
+  canvas.setAttribute('aria-label', summary(slots, series));
+}
+
+function summary(slots, series) {
+  const parts = series.map((s) => {
+    const values = s.data.filter((v) => typeof v === 'number');
+    if (!values.length) return `${s.label}: keine Daten`;
+    if (s.type === 'bar') return `${s.label}: Summe ${fmt(values.reduce((a, b) => a + b, 0), 1)} ${s.unit}`;
+    return `${s.label}: ${fmt(Math.min(...values))} bis ${fmt(Math.max(...values))} ${s.unit}`;
+  });
+  return `Diagramm der nächsten ${slots.length} Stunden. ${parts.join('. ')}. Einzelwerte stehen in der Tabelle darunter.`;
+}
+
+export function renderTable(table, slots, series) {
+  const cell = (tag, text) => {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    return el;
+  };
+  const head = document.createElement('tr');
+  head.append(cell('th', 'Zeit'), ...series.map((s) => cell('th', `${s.label} (${s.unit})`)));
+  const rows = slots.map((slot, i) => {
+    const tr = document.createElement('tr');
+    tr.append(cell('td', `${weekday.format(slot.time)} ${hourLabel(slot.time)}`), ...series.map((s) => cell('td', fmt(s.data[i], s.digits))));
+    return tr;
+  });
+  table.replaceChildren(head, ...rows);
+}
