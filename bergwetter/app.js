@@ -1,7 +1,7 @@
 import {
   PRECIPITATION_LABELS, RED_KMH, START_MOUNTAIN, YELLOW_KMH, ZONE, ageText, berlinParts, compass, computeWarnings, currentIndex, freeWindAt,
-  freeWindApplies, hourSlots, levelList, mountainId, nearestLevel, precipitationType, rankResults, searchTerm,
-  summitLabel, weather, windSeverity,
+  freeWindApplies, hourSlots, levelList, mountainId, nearestLevel, osmUrl, parseWebcams, pickWebcams, precipitationType,
+  rankResults, searchTerm, summitLabel, weather, webUrl, webcamDetails, webcamMapUrl, webcamTitle, windSeverity,
 } from './logic.js';
 import { fetchLevels, fetchPlaces, fetchTerrain, fetchWind } from './api.js';
 import { chartSeries, renderChart, renderLegend, renderTable } from './charts.js';
@@ -375,6 +375,46 @@ function renderDays(level) {
   $('days').replaceChildren(...rows.filter(Boolean));
 }
 
+// Loaded once, and only after the weather is on screen. null: not there (yet).
+let webcams = null;
+let webcamRequest = null;
+
+function loadWebcams() {
+  webcamRequest ??= fetch('webcams.json')
+    .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
+    .then((file) => {
+      webcams = parseWebcams(file);
+      renderWebcams();
+    })
+    // Without the list the map link is still there.
+    .catch(() => {});
+}
+
+function externalLink(href, ...lines) {
+  if (!webUrl(href)) return null;
+  return el('a', { href, target: '_blank', rel: 'noopener noreferrer' },
+    el('div', {}, ...lines, el('span', { className: 'visually-hidden', textContent: '(externe Seite, öffnet in neuem Tab)' })),
+    icon('external'));
+}
+
+function renderWebcams() {
+  const mountain = state.mountain;
+  // Rebuild only on a change, so that keyboard focus survives the regular re-rendering.
+  const signature = `${mountainId(mountain)}|${mountain.kind}|${webcams !== null}`;
+  const list = $('cams');
+  if (list.dataset.signature === signature) return;
+  list.dataset.signature = signature;
+  const found = webcams ? pickWebcams(webcams, mountain) : [];
+  list.replaceChildren(...found.map((c) => el('li', {}, externalLink(c.url,
+    el('b', { textContent: webcamTitle(c) }),
+    el('span', { textContent: webcamDetails(c, mountain) }),
+    el('small', { textContent: c.host })))));
+  $('cams-none').hidden = !webcams || found.length > 0;
+  $('cams-note').hidden = !found.length;
+  $('cams-map').replaceChildren(externalLink(webcamMapUrl(mountain), el('b', { textContent: 'Alle Webcams auf der Karte (opencctv.org)' })));
+  $('cams-osm').replaceChildren(externalLink(osmUrl(mountain), el('b', { textContent: 'Umgebung auf OpenStreetMap ansehen' })));
+}
+
 function render() {
   renderPlace();
   renderFavorites();
@@ -397,6 +437,8 @@ function render() {
   renderWarnings(level, start);
   renderChartSection(level, start);
   renderDays(level);
+  renderWebcams();
+  loadWebcams();
 }
 
 /* Search */

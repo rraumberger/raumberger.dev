@@ -71,6 +71,8 @@ Standalone German mountain weather page for a friend, served at `/bergwetter/`. 
 - Never word the "no warning" state as safe, and say so when data is missing.
 - `sw.js` (scope `/bergwetter/`) is network first and caches only the page shell. Add new files to its `SHELL` list, or they are missing offline.
 - Prefix localStorage keys and cache names with `bergwetter:`, since the origin is shared with the blog.
+- `webcams.json` holds webcam links from OpenStreetMap (`contact:webcam`, ODbL: keep the credit in the footer). Regenerate it with `python3 _tools/generate-webcams.py --check` (or `--input FILE` for a saved Overpass response) and commit the result. The page doesn't query Overpass live because the public server is often overloaded. Only link to cameras, never embed them or copy data from their sites. Generator tests: `python3 -B -m unittest _tests/bergwetter/test_generate_webcams.py`.
+- `sw.js` caches `webcams.json` outside `SHELL`, so that a failed download can't break the installation.
 - The free Open-Meteo tier is non-commercial (no ads) and requires the attribution link in the footer.
 
 ## Deployment

@@ -154,6 +154,134 @@ export function nearestLevel(levels, height) {
   return levels.reduce((best, l) => (Math.abs(l.height - height) < Math.abs(best.height - height) ? l : best));
 }
 
+export const WEBCAM_RADIUS_KM = 15;
+const SUMMIT_VIEW_MIN_KM = 0.5;
+const SUMMIT_VIEW_DEGREES = 30;
+const SAME_SPOT_KM = 0.1;
+const WHERE = ['nördlich', 'nordöstlich', 'östlich', 'südöstlich', 'südlich', 'südwestlich', 'westlich', 'nordwestlich'];
+
+export function webUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The usable cameras of webcams.json; anything malformed is skipped. */
+export function parseWebcams(file) {
+  if (!Array.isArray(file?.cameras)) throw new Error('unexpected webcam file');
+  return file.cameras
+    .filter(Array.isArray)
+    .map(([lat, lon, url, name, dir]) => ({
+      lat,
+      lon,
+      url: typeof url === 'string' && webUrl(url) ? url : null,
+      name: typeof name === 'string' && name.trim() ? name.trim() : null,
+      dir: dir === 'all' || (Number.isFinite(dir) && dir >= 0 && dir <= 360) ? dir : null,
+    }))
+    .filter((c) => c.url && Number.isFinite(c.lat) && Number.isFinite(c.lon));
+}
+
+export function distanceKm(a, b) {
+  const rad = Math.PI / 180;
+  const h = Math.sin(((b.lat - a.lat) * rad) / 2) ** 2
+    + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lon - a.lon) * rad) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+
+/** Initial compass bearing from a to b in degrees. */
+export function bearing(a, b) {
+  const rad = Math.PI / 180;
+  const dLon = (b.lon - a.lon) * rad;
+  const y = Math.sin(dLon) * Math.cos(b.lat * rad);
+  const x = Math.cos(a.lat * rad) * Math.sin(b.lat * rad) - Math.sin(a.lat * rad) * Math.cos(b.lat * rad) * Math.cos(dLon);
+  return (Math.atan2(y, x) / rad + 360) % 360;
+}
+
+function looksAt(camera, target, distance) {
+  if (typeof camera.dir !== 'number' || distance <= SUMMIT_VIEW_MIN_KM) return false;
+  const off = Math.abs(((camera.dir - bearing(camera, target) + 540) % 360) - 180);
+  return off <= SUMMIT_VIEW_DEGREES;
+}
+
+export function pickWebcams(cameras, mountain, limit = 3) {
+  const near = cameras
+    .map((c) => {
+      const distance = distanceKm(mountain, c);
+      return { ...c, distance, host: webUrl(c.url)?.hostname.replace(/^www\./, ''), summitView: looksAt(c, mountain, distance) };
+    })
+    .filter((c) => c.host && c.distance <= WEBCAM_RADIUS_KM)
+    .sort((a, b) => a.distance - b.distance);
+
+  // Cameras of one operator at one spot count once; one that looks at the summit stands for them.
+  const groups = [];
+  for (const c of near) {
+    const group = groups.find((g) => g[0].host === c.host && distanceKm(g[0], c) <= SAME_SPOT_KM);
+    if (group) group.push(c);
+    else groups.push([c]);
+  }
+  const best = groups.map((g) => g.find((c) => c.summitView) ?? g[0]);
+  const picked = best.slice(0, limit);
+  if (picked.length === limit && !picked.some((c) => c.summitView)) {
+    const view = best.slice(limit).find((c) => c.summitView);
+    if (view) picked[limit - 1] = view;
+  }
+  // Show the neighbours after all if there is nothing else.
+  const rest = near.filter((c) => !picked.includes(c) && !best.includes(c));
+  picked.push(...rest.slice(0, limit - picked.length));
+  return picked.sort((a, b) => a.distance - b.distance);
+}
+
+// Platforms where the subdomain names the place.
+const PLACE_SUBDOMAIN = /^([a-z0-9-]+)\.(panomax\.com|roundshot\.com|it-wms\.com)$/;
+
+// Last path segments that do not name a place.
+const GENERIC_SEGMENT = /^(index|image|current|latest|webcams?|livecams?|cams?|kamere|live|video|full|panorama)$/i;
+
+const titleCase = (slug) => slug.split(/[-_]/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+
+// Without a name, several cameras of one operator must still be told apart, so the
+// address helps: a readable last path segment, else the subdomain of a panorama platform.
+export function webcamTitle(camera) {
+  if (camera.name) return camera.name;
+  // ".../name/image.jpg" is named by the folder.
+  const path = webUrl(camera.url)?.pathname.replace(/\/(image|current|latest)\.(jpe?g|png)$/i, '') ?? '';
+  const segment = path.split('/').filter(Boolean).at(-1) ?? '';
+  if (/^[a-z]+([-_][a-z]+)*$/i.test(segment) && segment.length >= 4 && !GENERIC_SEGMENT.test(segment)) {
+    return `Webcam ${titleCase(segment)}`;
+  }
+  const place = camera.host.match(PLACE_SUBDOMAIN)?.[1];
+  if (!place || ['backend', 'www', 'live-image'].includes(place)) return `Webcam von ${camera.host}`;
+  return `Webcam ${titleCase(place)}`;
+}
+
+/** "4 km nordwestlich · Blickrichtung Gipfel", as seen from the mountain. */
+export function webcamDetails(camera, mountain) {
+  const target = summitLabel(mountain.kind);
+  const parts = [];
+  if (camera.distance < SUMMIT_VIEW_MIN_KM) {
+    parts.push(`am ${target}`);
+  } else {
+    const metres = Math.round(camera.distance * 10) * 100;
+    const distance = metres < 1000 ? `${metres} m` : `${Math.round(camera.distance)} km`;
+    parts.push(`${distance} ${WHERE[Math.round(bearing(mountain, camera) / 45) % 8]}`);
+  }
+  if (camera.summitView) parts.push(`Blickrichtung ${target}`);
+  else if (camera.dir === 'all') parts.push('Panorama');
+  return parts.join(' · ');
+}
+
+export function webcamMapUrl({ lat, lon }) {
+  return `https://opencctv.org/?lat=${lat.toFixed(3)}&lng=${lon.toFixed(3)}&zoom=11`;
+}
+
+export function osmUrl({ lat, lon }) {
+  const [y, x] = [lat.toFixed(3), lon.toFixed(3)];
+  return `https://www.openstreetmap.org/?mlat=${y}&mlon=${x}#map=14/${y}/${x}`;
+}
+
 export function summitLabel(kind) {
   return { gps: 'Standort', place: 'Ort' }[kind] ?? 'Gipfel';
 }
