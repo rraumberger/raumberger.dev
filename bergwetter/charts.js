@@ -4,7 +4,10 @@ const weekday = new Intl.DateTimeFormat('de-DE', { timeZone: ZONE, weekday: 'sho
 const hourLabel = (ms) => `${String(berlinParts(ms).hour).padStart(2, '0')} Uhr`;
 const fmt = (v, digits = 0) => (typeof v === 'number' ? v.toLocaleString('de-DE', { maximumFractionDigits: digits }) : '–');
 
-const COLORS = { temp: '#b4232a', gust: '#0b4f8a', free: '#6a1b9a', rain: '#0d47a1', snow: '#3d8fbf', prob: '#37474f' };
+// Names of custom properties in style.css, which differ between the light and dark theme.
+const COLORS = {
+  temp: '--chart-temp', gust: '--chart-gust', free: '--chart-free', rain: '--chart-rain', snow: '--chart-snow', prob: '--chart-prob',
+};
 
 export function chartSeries(tab, slots, wind, height) {
   if (tab === 'temp') {
@@ -31,17 +34,29 @@ export function chartSeries(tab, slots, wind, height) {
 export function renderLegend(list, tab, series) {
   const items = series.map((s) => ({ text: `${s.label} (${s.unit})`, color: s.color, shape: s.type === 'bar' ? 'box' : s.dashed ? 'dashed' : '' }));
   if (tab === 'wind') {
-    items.push({ text: `Grenze ${YELLOW_KMH}`, color: '#8a6d00', shape: 'dashed' }, { text: `Sturm ${RED_KMH}`, color: '#a80f17', shape: 'dashed' });
+    items.push({ text: `Grenze ${YELLOW_KMH}`, color: '--chart-yellow', shape: 'dashed' }, { text: `Sturm ${RED_KMH}`, color: '--chart-red', shape: 'dashed' });
   }
   list.replaceChildren(...items.map((item) => {
     const li = document.createElement('li');
     const mark = document.createElement('i');
     mark.className = item.shape;
-    mark.style.color = item.color;
+    mark.style.color = `var(${item.color})`;
     li.append(mark, item.text);
     return li;
   }));
 }
+
+// Painted into the canvas, so that the chart stays readable in browsers that darken the page behind it on their own.
+const backdrop = {
+  id: 'backdrop',
+  beforeDraw(chart, args, opts) {
+    const { ctx, width, height } = chart;
+    ctx.save();
+    ctx.fillStyle = opts.color;
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+  },
+};
 
 const guides = {
   id: 'guides',
@@ -58,50 +73,64 @@ const guides = {
     };
     ctx.save();
     ctx.font = 'bold 12px system-ui, sans-serif';
-    ctx.fillStyle = '#0f2238';
+    ctx.fillStyle = opts.colors.text;
     opts.times.forEach((t, i) => {
       if (berlinParts(t).hour !== 0) return;
       const px = x.getPixelForValue(i);
-      line(px, a.top, px, a.bottom, '#3d5068', 2);
+      line(px, a.top, px, a.bottom, opts.colors.day, 2);
       if (px < a.right - 20) ctx.fillText(weekday.format(t), px + 4, a.top + 12);
     });
-    if (opts.zero) line(a.left, y.getPixelForValue(0), a.right, y.getPixelForValue(0), '#0f2238', 2);
+    if (opts.zero) line(a.left, y.getPixelForValue(0), a.right, y.getPixelForValue(0), opts.colors.zero, 2);
     if (opts.thresholds) {
-      line(a.left, y.getPixelForValue(YELLOW_KMH), a.right, y.getPixelForValue(YELLOW_KMH), '#8a6d00', 2, [6, 4]);
-      line(a.left, y.getPixelForValue(RED_KMH), a.right, y.getPixelForValue(RED_KMH), '#a80f17', 2, [6, 4]);
+      line(a.left, y.getPixelForValue(YELLOW_KMH), a.right, y.getPixelForValue(YELLOW_KMH), opts.colors.yellow, 2, [6, 4]);
+      line(a.left, y.getPixelForValue(RED_KMH), a.right, y.getPixelForValue(RED_KMH), opts.colors.red, 2, [6, 4]);
     }
     ctx.restore();
   },
 };
 
 let chart = null;
+let lastRender = null;
+let watching = false;
 
 export function renderChart(canvas, tab, slots, series) {
+  lastRender = [canvas, tab, slots, series];
+  // The canvas does not follow CSS, so it has to be redrawn when the system theme changes.
+  if (!watching) {
+    watching = true;
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => renderChart(...lastRender));
+  }
   chart?.destroy();
   chart = null;
   if (!window.Chart) return;
   const times = slots.map((s) => s.time);
+  const style = getComputedStyle(canvas);
+  const css = (name) => style.getPropertyValue(name).trim();
+  const text = css('--chart-text');
+  const border = { color: css('--chart-axis') };
   const tickFont = { size: 12, weight: 'bold' };
   const scales = {
     x: {
       stacked: true,
       grid: { display: false },
+      border,
       ticks: {
-        color: '#0b1420', font: tickFont, maxRotation: 0, autoSkip: false,
+        color: text, font: tickFont, maxRotation: 0, autoSkip: false,
         callback: (value, i) => (berlinParts(times[i]).hour % 6 === 0 ? String(berlinParts(times[i]).hour).padStart(2, '0') : null),
       },
     },
     y: {
       stacked: tab === 'precip',
-      ticks: { color: '#0b1420', font: tickFont },
-      grid: { color: '#d5dde6' },
+      ticks: { color: text, font: tickFont },
+      grid: { color: css('--chart-grid') },
+      border,
       ...(tab === 'temp' && { suggestedMin: 0, suggestedMax: 0 }),
       ...(tab === 'wind' && { min: 0, suggestedMax: RED_KMH + 10 }),
       ...(tab === 'precip' && { min: 0, suggestedMax: 2 }),
     },
   };
   if (tab === 'precip') {
-    scales.percent = { position: 'right', min: 0, max: 100, grid: { display: false }, ticks: { color: '#37474f', font: tickFont, callback: (v) => `${v}%` } };
+    scales.percent = { position: 'right', min: 0, max: 100, grid: { display: false }, border, ticks: { color: css(COLORS.prob), font: tickFont, callback: (v) => `${v}%` } };
   }
   chart = new window.Chart(canvas, {
     data: {
@@ -111,8 +140,8 @@ export function renderChart(canvas, tab, slots, series) {
         label: `${s.label} (${s.unit})`,
         data: s.data,
         yAxisID: s.axis ?? 'y',
-        borderColor: s.color,
-        backgroundColor: s.color,
+        borderColor: css(s.color),
+        backgroundColor: css(s.color),
         borderWidth: s.type === 'bar' ? 0 : 3,
         borderDash: s.dashed ? [6, 4] : [],
         pointRadius: 0,
@@ -127,11 +156,25 @@ export function renderChart(canvas, tab, slots, series) {
       interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: { display: false },
-        guides: { times, zero: tab === 'temp', thresholds: tab === 'wind' },
+        tooltip: {
+          backgroundColor: css('--tooltip-bg'),
+          titleColor: css('--tooltip-text'),
+          bodyColor: css('--tooltip-text'),
+          borderColor: css('--tooltip-border'),
+          borderWidth: 1,
+          multiKeyBackground: css('--tooltip-key'),
+        },
+        backdrop: { color: css('--surface') },
+        guides: {
+          times, zero: tab === 'temp', thresholds: tab === 'wind',
+          colors: {
+            text, day: css('--chart-day'), zero: css('--chart-zero'), yellow: css('--chart-yellow'), red: css('--chart-red'),
+          },
+        },
       },
       scales,
     },
-    plugins: [guides],
+    plugins: [backdrop, guides],
   });
   canvas.setAttribute('aria-label', summary(slots, series));
 }
