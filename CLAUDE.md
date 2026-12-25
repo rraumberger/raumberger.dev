@@ -10,7 +10,11 @@ bundle exec jekyll serve        # dev server at http://localhost:4000, with live
 bundle exec jekyll build        # production-like build into _site/ (JEKYLL_ENV=production to match CI)
 ```
 
-There are no tests or linters. Verify changes by building and checking the output in `_site/`.
+The blog has no tests or linters. Verify changes by building and checking the output in `_site/`. Only the Bergwetter page has unit tests:
+
+```bash
+node --test _tests/bergwetter/*.test.mjs
+```
 
 ## Layout
 
@@ -54,6 +58,20 @@ tags:   [astrophotography]
 - Tags feed the `/tags/` page (client-filtered with `?tag=`) and related posts (`_includes/related-posts.html`, matched on shared tags).
 - Search is client-side. `search.json` renders every post, including a pre-built HTML card, and Simple Jekyll Search filters it. If you change the post card markup in `index.html` or the includes, update `search.json` to match.
 - Images in posts and heroes use `class="lazy"` with `data-src` (vanilla-lazyload). Plain `<img src>` also works, as the existing posts show.
+
+## Bergwetter (`bergwetter/`)
+
+Standalone German mountain weather page for a friend, served at `/bergwetter/`. It shares only the bucket with the blog: no blog layout, no links in either direction, `noindex`, and kept out of the sitemap by a `defaults` entry in `_config.yml`.
+
+- Unit tests for `logic.js` are in `_tests/bergwetter/` (node's built-in runner, no dependencies, offline). Jekyll ignores the folder because of the underscore. CI doesn't run them, so run them before pushing.
+- Plain HTML and ES modules, no build step. Files have no front matter, so Jekyll copies them verbatim. `logic.js` holds the pure logic (no DOM, can be imported in node), `api.js` the Open-Meteo requests, `app.js` state and rendering, `charts.js` Chart.js, `store.js` localStorage.
+- Bootstrap (CSS only) and Chart.js are self-hosted in `lib/`, not `vendor/`, because `.gitignore` excludes every folder named `vendor`. No CDNs: the CSP in `index.html` allows only the Open-Meteo API hosts.
+- Open-Meteo's `elevation` parameter also switches to a different grid cell, so ground wind at a chosen height is unreliable. Hence the separate free-air wind ("Höhenwind", interpolated from pressure levels), warnings based on the higher of gusts and Höhenwind, and a freezing level taken only from the summit response.
+- `rain` excludes `showers`, so add both. Gusts and precipitation refer to the preceding hour. Timestamps use one fixed UTC offset for the whole series, so convert them with `utc_offset_seconds` (`epochMs`).
+- Never word the "no warning" state as safe, and say so when data is missing.
+- `sw.js` (scope `/bergwetter/`) is network first and caches only the page shell. Add new files to its `SHELL` list, or they are missing offline.
+- Prefix localStorage keys and cache names with `bergwetter:`, since the origin is shared with the blog.
+- The free Open-Meteo tier is non-commercial (no ads) and requires the attribution link in the footer.
 
 ## Deployment
 

@@ -1,0 +1,34 @@
+{
+  "Matterhorn": [
+    {"name":"Matterhorn","latitude":45.97641,"longitude":7.65861,"elevation":4478,"feature_code":"MT","country":"Schweiz","admin1":"Kanton Wallis"},
+    {"name":"Matterhorn","latitude":-77.66667,"longitude":162.45,"elevation":1600,"feature_code":"MT"},
+    {"name":"Matterhorn","latitude":41.81074,"longitude":-115.37534,"elevation":3250,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Nevada"},
+    {"name":"Matterhorn","latitude":45.22821,"longitude":-117.29823,"elevation":2975,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Oregon"},
+    {"name":"Kaleetan Peak","latitude":47.46233,"longitude":-121.47843,"elevation":1883,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Washington"},
+    {"name":"Matterhorn","latitude":35.05529,"longitude":-112.28767,"elevation":1958,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Arizona"},
+    {"name":"Matterhorn","latitude":-45.55,"longitude":167.16667,"elevation":1314,"feature_code":"PK","country":"Neuseeland","admin1":"Southland"},
+    {"name":"Matterhorn","latitude":75.41667,"longitude":-20.9,"elevation":1129,"feature_code":"PK"},
+    {"name":"Ulvetanna","latitude":-71.85,"longitude":8.33333,"elevation":2931,"feature_code":"PK"},
+    {"name":"Matterhorn Peak","latitude":38.09325,"longitude":-119.38266,"elevation":3653,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Kalifornien"},
+    {"name":"Banner Peak","latitude":37.6966,"longitude":-119.19514,"elevation":3921,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Kalifornien"},
+    {"name":"Matterhorn Peak","latitude":38.06499,"longitude":-107.49589,"elevation":4119,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Colorado"},
+    {"name":"Matterhorn Peak","latitude":52.29972,"longitude":-126.30317,"elevation":2377,"feature_code":"PK","country":"Kanada","admin1":"Britisch-Kolumbien"},
+    {"name":"Matterhorn Point","latitude":47.80411,"longitude":-114.15706,"elevation":955,"feature_code":"CAPE","country":"Vereinigte Staaten","admin1":"Montana"},
+    {"name":"MATTERHORN MOUNTAINS","latitude":-45.5284,"longitude":167.18005,"elevation":1373,"feature_code":"MTS","country":"Neuseeland","admin1":"Southland"},
+    {"name":"Matterhorn Glacier","latitude":-77.68333,"longitude":162.45,"elevation":838,"feature_code":"GLCR"},
+    {"name":"Matterhorngletscher","latitude":45.98618,"longitude":7.66072,"elevation":3225,"feature_code":"GLCR","country":"Schweiz","admin1":"Kanton Wallis"},
+    {"name":"Mount Doonerak","latitude":67.90472,"longitude":-150.62666,"elevation":2094,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Alaska"}
+  ],
+  "Triglav": [
+    {"name":"Triglav","latitude":46.37823,"longitude":13.83671,"elevation":2864,"feature_code":"PK","country":"Slowenien","admin1":"Gemeinde Bohinj"},
+    {"name":"Triglav","latitude":42.71667,"longitude":25.1,"elevation":1949,"feature_code":"MTS","country":"Bulgarien","admin1":"Stara Zagora"}
+  ],
+  "Ortler": [
+    {"name":"Ortlerspids","latitude":74.36667,"longitude":-21.18333,"elevation":1216,"feature_code":"PK"}
+  ],
+  "Ortles": [
+    {"name":"Ortles","latitude":46.50929,"longitude":10.54458,"elevation":3905,"feature_code":"MT","country":"Italien","admin1":"Trentino-Südtirol"},
+    {"name":"Ortles","latitude":46.50804,"longitude":10.54619,"elevation":3761,"feature_code":"MTS","country":"Italien","admin1":"Trentino-Südtirol"},
+    {"name":"Ortlesbrunn","latitude":49.72968,"longitude":11.63152,"elevation":492,"feature_code":"PPL","country":"Deutschland","admin1":"Bayern"}
+  ]
+}
