@@ -16,8 +16,8 @@ const PARTICLES = {
 const SECONDS = { snow: [7, 16], rain: [0.8, 1.4], wind: [1.6, 3.5], petal: [9, 18], leaf: [8, 15] };
 const params = new URLSearchParams(location.search);
 const language = pickLanguage({ param: params.get('lang'), browser: navigator.language });
-// ?date=YYYY-MM-DD is a preview for development only.
-const preview = ['localhost', '127.0.0.1'].includes(location.hostname) ? parseDate(params.get('date')) : null;
+// ?date=YYYY-MM-DD shows another day; anything invalid means today.
+const preview = parseDate(params.get('date'));
 const particles = document.getElementById('particles');
 let shownDay;
 

@@ -89,7 +89,7 @@ Joke page (German and English) at `/isitchristmas/` that says whether today is C
 - The joke line follows the same tiers (`jokeLines`): North Pole status lines are mixed into the general jokes from January to 9 December, and replace them from 10 to 22 December.
 - `sceneName` and `moodName` put classes on `<html>`: a month, a December stage or `christmas`. `scenes.css` shows and moves parts of the one inline snowman per class; what falls or drifts is set in `PARTICLES` in `app.js`.
 - Animate only `transform` and `opacity`. A base rule shows how a scene ends up, because with reduced motion all animations are off.
-- Preview another day with `?date=YYYY-MM-DD`; it only works on `localhost` and `127.0.0.1`.
+- `?date=YYYY-MM-DD` shows another day, on the live site too. Invalid dates are ignored.
 - The CSP in `index.html` allows no inline styles or `style` attributes; scripts set them through `el.style.setProperty`.
 
 ## Deployment
