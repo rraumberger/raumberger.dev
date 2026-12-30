@@ -1,0 +1,259 @@
+/* One scene per month and December stage. The class on <html> comes from sceneName() and moodName().
+   Only transform and opacity move. A base rule shows how a scene ends up, so it also works as a still. */
+
+/* Parts that only some scenes have. */
+.scene .extra { display: none; }
+.january :is(.icicles, .breath),
+.february .tail,
+.march :is(.sun, .drips, .snowdrops),
+.april :is(.sun, .cloud, .umbrella, .holding),
+.may .flower,
+.june .sun,
+.july :is(.sun, .shades, .sweat, .fan, .holding),
+.august :is(.sun, .floating),
+.september :is(.sun, .fog),
+.october .stuck-leaf,
+.november :is(.umbrella, .holding),
+.hopeful :is(.half, .hope),
+.excited .half,
+.veryexcited :is(.wide, .grin, .cheeks),
+.bursting :is(.wide, .whistle, .cheeks, .clasped) { display: inline !important; }
+
+/* ---- Skies and ground ---- */
+:root.january { --sky-top: #b5d3ee; --sky-bottom: #e3f1fb; --snow: #eaf5ff; }
+:root.february { --sky-top: #93a7bf; --sky-bottom: #c3d0de; }
+:root.march { --sky-top: #a9c4d8; --sky-bottom: #dde8e4; }
+:root.april { --sky-top: #9db8d4; --sky-bottom: #d3e0ea; }
+:root.may { --sky-top: #b4daf2; --sky-bottom: #eef7e6; }
+:root.june { --sky-top: #9fd0f5; --sky-bottom: #fbf0cc; }
+:root.july { --sky-top: #8cc8f5; --sky-bottom: #ffe3a8; }
+:root.august { --sky-top: #7fc0f2; --sky-bottom: #ffd78a; }
+:root.september { --sky-top: #cfc6c0; --sky-bottom: #f0d9c4; }
+:root.october { --sky-top: #d9b99a; --sky-bottom: #efdcc4; }
+:root.november { --sky-top: #93999f; --sky-bottom: #bfc4c8; }
+.march .scene .ground { fill: #dbe8d6; }
+.april .scene .ground { fill: #a9cf8a; }
+:is(.may, .june, .july) .scene .ground { fill: #9ccc75; }
+.august .scene .ground { fill: #b9c56a; }
+.september .scene .ground { fill: #a7bf7a; }
+.october .scene .ground { fill: #b99a6a; }
+.november .scene .ground { fill: #999d8a; }
+
+/* ---- December before Christmas: the sad parts are gone ---- */
+:root.eager { --sky-top: #b9cde2; --sky-bottom: #e4edf6; --text: #111a26; --accent: #1d2b40; --scarf: #d02f3c; }
+:root.eager.excited { --sky-top: #a9c8ec; --sky-bottom: #eef2fb; }
+:root.eager.veryexcited { --sky-top: #a5c0f0; --sky-bottom: #f6e4ea; }
+:root.eager.bursting { --sky-top: #b7a6d0; --sky-bottom: #f4cbb0; }
+.eager .scene { display: block; }
+.eager :is(.sad-only, .happy-only) { display: none; }
+.eager h1 { font-size: clamp(2.5rem, min(13vw, 10vh), 5rem); text-wrap: balance; }
+.eager.excited .smile { display: inline; }
+.eager.veryexcited .raised { display: inline; }
+:is(.veryexcited, .bursting) .scene .eye { display: none; }
+.eager .snow span { box-shadow: 0 0 0 1px rgb(70 100 145 / 35%); }
+
+/* Keeps dark text readable while something drifts behind it. */
+.eager main, .sad:not(.missed) main { text-shadow: 0 0 4px var(--sky-top), 0 0 8px var(--sky-top); }
+
+/* ---- Shared pieces ---- */
+body { overflow-x: hidden; }
+.melt, .motion { transform-origin: 120px 231px; }
+.scene .puddle { transform-origin: 120px 232px; }
+.scene .white { fill: #fff; }
+.scene .cheeks { fill: #f29a9a; stroke: none; }
+.scene .grin { fill: #7a2430; }
+.scene .whistle { fill: #2b3646; }
+.scene .drop { fill: #4aa8ee; stroke: #1f6fb0; stroke-width: 1.5; }
+
+.sun { transform: translate(34px, 40px); }
+.sun circle { fill: #ffd23f; stroke: #e09a18; }
+.scene .sun .rays { fill: none; stroke: #e09a18; stroke-width: 4; }
+.turn { animation: turn 40s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+/* ---- January: hard frost ---- */
+.january .motion { animation: shiver 0.22s linear infinite; }
+.scene .icicles { fill: #d6efff; stroke: #4f86b5; stroke-width: 1.5; }
+.scene .breath circle { fill: #fff; stroke: #8fb0cc; stroke-width: 1.5; opacity: 0.7; }
+.breath circle { animation: puff 2.6s ease-out infinite; }
+.breath circle + circle { animation-delay: 0.35s; }
+.january .puddle { display: none; }
+.january .scene .tear { animation: none; }
+@keyframes shiver { 25% { transform: translateX(-1.5px); } 75% { transform: translateX(1.5px); } }
+@keyframes puff {
+  0% { transform: translate(14px, 0); opacity: 0; }
+  30% { opacity: 0.9; }
+  80%, 100% { transform: translate(-8px, -6px); opacity: 0; }
+}
+
+/* ---- February: icy wind ---- */
+.february .motion { transform: rotate(-8deg); animation: lean 2.4s ease-in-out infinite alternate; }
+.february .puddle { display: none; }
+.tail { transform-origin: 148px 112px; animation: flutter 0.7s ease-in-out infinite alternate; }
+@keyframes lean { from { transform: rotate(-6deg); } to { transform: rotate(-10deg); } }
+@keyframes flutter { from { transform: rotate(-9deg); } to { transform: rotate(9deg) scaleX(0.93); } }
+#particles.wind span { width: calc(var(--size) * 12); height: 2px; border-radius: 2px; background: #fff; }
+#particles.wind span { left: -120px; top: var(--y); animation-name: blow; }
+@keyframes blow { to { transform: translateX(calc(100vw + 240px)); } }
+
+/* ---- March: thaw ---- */
+.march .melt { transform: scale(0.9); }
+.march .puddle { animation: spread 30s ease-out backwards; }
+.march .sun { opacity: 0.65; }
+.drips .drop { animation: drop 2.4s ease-in infinite; }
+.drips .drop:nth-child(2) { animation-delay: 0.8s; }
+.drips .drop:nth-child(3) { animation-delay: 1.6s; }
+.scene .stem { fill: none; stroke: #3f7a3a; stroke-width: 3; }
+.scene .bell { fill: #fff; stroke: #3f7a3a; stroke-width: 1.5; }
+@keyframes spread { from { transform: scale(0.55); } }
+@keyframes drop {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  80% { transform: translateY(32px); opacity: 1; }
+  100% { transform: translateY(36px); opacity: 0; }
+}
+
+/* ---- April: sun and showers take turns ---- */
+.april .melt { transform: scale(0.85); }
+.april .sun { transform: translate(34px, 34px); animation: clear-spell 18s ease-in-out infinite; }
+.scene .cloud path { fill: #8794a8; }
+.cloud, #particles.rain { opacity: 1; }
+.april .cloud, .april #particles { animation: shower 18s ease-in-out infinite; }
+@keyframes shower { 0%, 38% { opacity: 1; } 50%, 88% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes clear-spell { 0%, 38% { opacity: 0; } 50%, 88% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Rain, also for November */
+#particles.rain span { width: 2px; height: calc(var(--size) * 3); border-radius: 2px; background: #41638c; }
+#particles.rain span { top: -30px; animation-name: pour; }
+@keyframes pour { to { transform: translate(-3vw, 105vh); } }
+.scene .canopy { fill: #d02f3c; }
+.scene .shaft { fill: none; stroke: #2b3646; stroke-width: 4; }
+:is(.april, .july, .november) .scene .sad-only .right { display: none; }
+
+/* ---- May: mild breeze ---- */
+.may .melt { transform: scale(0.76); }
+.may .motion { animation: lean-soft 5s ease-in-out infinite alternate; }
+.scene .petals { fill: #f59ac0; stroke-width: 1.5; }
+.scene .centre { fill: #ffd23f; stroke-width: 1.5; }
+#particles.petal span { width: calc(var(--size) + 3px); height: calc(var(--size) * 0.7 + 2px); border-radius: 80% 0; background: #ee86b2; }
+#particles:is(.petal, .leaf) span { animation-name: swirl; }
+@keyframes lean-soft { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+@keyframes swirl {
+  25% { transform: translate(6vw, 26vh) rotate(140deg); }
+  50% { transform: translate(-2vw, 52vh) rotate(250deg); }
+  75% { transform: translate(7vw, 78vh) rotate(420deg); }
+  100% { transform: translate(var(--drift), 105vh) rotate(560deg); }
+}
+
+/* ---- June: slowly melting ---- */
+.june .sun { transform: translate(36px, 40px) scale(1.15); }
+.june .melt { transform: scale(0.92, 0.54); animation: sag 30s ease-in-out backwards; }
+:root.june .head { transform: translate(-14px, 14px) rotate(-24deg); animation: nod 30s ease-in-out backwards; }
+.june .puddle { transform: scale(1.12, 1.25); animation: spread 30s ease-in-out backwards; }
+@keyframes sag { from { transform: scale(0.76); } }
+@keyframes nod { from { transform: translate(-3px, 2px) rotate(-9deg); } }
+
+/* ---- July: heat ---- */
+.july .melt { transform: scale(0.68, 0.57) skewX(-9deg); }
+.july .sun { transform: translate(40px, 44px) scale(1.5); }
+.july .scene .tear { display: none; }
+.july .puddle { transform: scale(1.1, 1.15); }
+.scene .lens { fill: #1d2430; }
+.scene .frame { fill: none; stroke-width: 3; }
+.sweat .drop { animation: drop 2.1s ease-in infinite; }
+.sweat .drop:nth-child(2) { animation-delay: 0.7s; }
+.sweat .drop:nth-child(3) { animation-delay: 1.4s; }
+.fan { transform-origin: 184px 123px; animation: wave 0.9s ease-in-out infinite alternate; }
+.scene .leafs { fill: #f4c04e; }
+.scene .ribs { fill: none; stroke-width: 1.5; }
+@keyframes wave { from { transform: rotate(-22deg); } to { transform: rotate(14deg); } }
+
+/* ---- August: puddle ---- */
+.august :is(.melt, .puddle) { display: none; }
+.august .sun { transform: translate(120px, 90px) scale(2); }
+.scene .pool { fill: #7f9cbd; stroke: #5d7896; }
+.scene .floating .scarf { fill: var(--scarf); }
+.scene .twig-float { fill: none; stroke: #5a3d2b; stroke-width: 5; }
+.bob { animation: bob 3.2s ease-in-out infinite alternate; }
+.bob.second { animation-delay: -1.1s; }
+.bob.third { animation-delay: -2.2s; }
+@keyframes bob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+
+/* ---- September: fog, and a new start ---- */
+.september .melt { transform: scale(0.66); }
+.september :is(.middle, .arms, .scarf, .puddle) { display: none; }
+:root.september .head { transform: translate(0, 44px); }
+.september .sun { transform: translate(40px, 190px) scale(1.2); }
+.september .sun circle { fill: #f7a046; stroke: #d97a20; }
+.september .sun .rays { display: none; }
+.scene .fog path { fill: #fff; stroke: none; opacity: 0.6; }
+.fog path { animation: drift 16s ease-in-out infinite alternate; }
+.fog path + path { animation-direction: alternate-reverse; }
+@keyframes drift { from { transform: translateX(-25px); } to { transform: translateX(45px); } }
+
+/* ---- October: falling leaves ---- */
+.october .melt { transform: scale(0.82); }
+.october .puddle { display: none; }
+.scene .stuck-leaf { fill: #d9741f; stroke-width: 1.5; }
+#particles.leaf span { width: calc(var(--size) + 7px); height: calc(var(--size) + 4px); border-radius: 0 70%; background: #c4621f; }
+#particles.leaf span:nth-child(3n) { background: #9d3b1b; }
+#particles.leaf span:nth-child(3n + 1) { background: #d99a1e; }
+
+/* ---- November: steady rain ---- */
+.november .melt { transform: scale(0.94); }
+.november .puddle { transform: scale(1.1, 1.1); }
+
+/* ---- December stages ---- */
+.excited .motion { animation: bob-up 1.5s ease-in-out infinite; }
+.veryexcited .motion { animation: bounce 0.7s ease-in-out infinite; }
+.veryexcited .raised path { animation: wave-arm 0.5s ease-in-out infinite alternate; }
+.veryexcited .raised .left { transform-origin: 86px 140px; }
+.veryexcited .raised .right { transform-origin: 154px 140px; animation-direction: alternate-reverse; }
+.bursting .motion { animation: hop 1.1s linear infinite; }
+@keyframes bob-up { 50% { transform: translateY(-6px); } }
+@keyframes bounce { 50% { transform: translateY(-13px); } }
+@keyframes wave-arm { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+@keyframes hop {
+  0%, 30%, 100% { transform: translate(0, 0); }
+  8% { transform: translate(-2px, -7px); }
+  16% { transform: translate(2px, 0); }
+  23% { transform: translate(1px, -5px); }
+  45%, 65%, 85% { transform: translate(-1.5px, 0); }
+  55%, 75%, 95% { transform: translate(1.5px, 0); }
+}
+
+/* ---- Sleigh: a lane of its own above the text, so it never covers anything ---- */
+:root { --lane: clamp(44px, 9vh, 90px); }
+.flight { display: none; position: fixed; top: 4px; left: 0; width: 100%; height: var(--lane); overflow: hidden; pointer-events: none; }
+:is(.excited, .veryexcited, .bursting, .christmas) .flight { display: block; }
+:is(.excited, .veryexcited, .bursting, .christmas) body { padding-top: calc(var(--lane) + 8px); }
+/* The first crossing starts after a second; the rest of each cycle is a pause. */
+.flight svg { display: block; height: 100%; transform: translateX(-100%); }
+.excited .flight svg { height: 60%; animation: cross-26 26s linear 1s infinite; }
+:is(.veryexcited, .bursting) .flight svg { height: 65%; animation: cross-18 18s linear 1s infinite; }
+.christmas .flight svg { animation: cross-19 19s linear 1s infinite; }
+@keyframes cross-26 { 27%, 100% { transform: translateX(100vw); } }
+@keyframes cross-18 { 39%, 100% { transform: translateX(100vw); } }
+@keyframes cross-19 { 47%, 100% { transform: translateX(100vw); } }
+.sleigh * { stroke: #2b3646; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sleigh :is(.reins, .legs, .antlers, .runner) { fill: none; }
+.sleigh .reins { stroke: #7a5330; }
+.sleigh :is(.legs, .antlers) { stroke: #5a3d2b; stroke-width: 3; }
+.sleigh .runner { stroke: #b98a1c; stroke-width: 3; }
+.sleigh .body, .sleigh .coat { fill: #d02f3c; }
+.sleigh .sack { fill: #9a6b3f; }
+.sleigh .fur { fill: #8a5a3a; }
+.sleigh .deer-nose { fill: #4a2f20; }
+.sleigh .skin { fill: #f2c4a0; }
+.sleigh .beard { fill: #fff; }
+.sleigh .eye-dot { fill: #111; stroke: none; }
+.eager .santa { display: none; }
+.christmas .sleigh :is(.legs, .antlers) { stroke: #c99a70; }
+.christmas .sleigh .rudolph .deer-nose { fill: #ff3b30; stroke: #ff9d95; stroke-width: 2.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flight svg { transform: translateX(calc(50vw - 50%)); }
+  .april .sun { opacity: 1; }
+  #particles.rain span { top: var(--y); }
+  #particles.wind span { left: var(--x); }
+}

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Is it Christmas?</title>
+  <meta name="description" content="A very small website that answers a very important question. With a snowman.">
+  <link rel="canonical" href="https://raumberger.dev/isitchristmas/">
+  <meta property="og:title" content="Is it Christmas?">
+  <meta property="og:description" content="A very small website that answers a very important question. With a snowman.">
+  <meta property="og:url" content="https://raumberger.dev/isitchristmas/">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="scenes.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div id="particles" aria-hidden="true"></div>
+  <div class="flight" aria-hidden="true">
+    <svg viewBox="0 -6 220 64" focusable="false">
+      <g class="sleigh">
+        <path class="reins" d="M66 32Q90 40 108 30Q135 38 166 29"/>
+        <g class="santa">
+          <path class="coat" d="M30 40C28 24 34 20 42 20S54 26 54 40Z"/>
+          <circle class="skin" cx="43" cy="15" r="6.5"/>
+          <path class="beard" d="M37 17Q43 30 51 17Q44 20 37 17Z"/>
+          <path class="coat" d="M36 11Q42 -1 54 6L49 11Z"/>
+          <circle class="beard" cx="54" cy="6" r="2.5"/>
+        </g>
+        <circle class="sack" cx="20" cy="24" r="11"/>
+        <path class="body" d="M6 18C6 40 18 44 36 44H62C72 44 76 34 72 26C66 36 46 36 40 30C28 30 16 28 6 18Z"/>
+        <path class="runner" d="M22 44L18 53M58 44L62 53M6 53H68C76 53 80 46 75 42"/>
+        <g class="dasher" transform="translate(90 0)">
+          <path class="legs" d="M8 38L2 52M16 40L16 53M30 40L34 53M36 37L46 47"/>
+          <path class="fur" d="M4 32C6 24 18 25 28 26L36 15C38 9 45 9 47 14L56 19C57 24 50 25 44 23L40 37C32 43 12 43 6 39Z"/>
+          <path class="antlers" d="M39 11C35 4 37 2 33 0M37 5L42 1M44 10C45 4 49 3 50 0M47 4L53 4"/>
+          <circle class="eye-dot" cx="43" cy="16" r="1.6"/>
+          <circle class="deer-nose" cx="56" cy="21" r="3"/>
+        </g>
+        <g class="rudolph" transform="translate(150 0)">
+          <path class="legs" d="M8 38L2 52M16 40L16 53M30 40L34 53M36 37L46 47"/>
+          <path class="fur" d="M4 32C6 24 18 25 28 26L36 15C38 9 45 9 47 14L56 19C57 24 50 25 44 23L40 37C32 43 12 43 6 39Z"/>
+          <path class="antlers" d="M39 11C35 4 37 2 33 0M37 5L42 1M44 10C45 4 49 3 50 0M47 4L53 4"/>
+          <circle class="eye-dot" cx="43" cy="16" r="1.6"/>
+          <circle class="deer-nose" cx="56" cy="21" r="3"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <main>
+    <p id="question" hidden></p>
+    <h1 id="answer">Is it Christmas?</h1>
+    <p id="line" hidden></p>
+    <p id="countdown" hidden></p>
+    <noscript>
+      <p>Without JavaScript our best guess is: <strong>No.</strong> That is right on 362 days out of 365 (99.2&nbsp;%).</p>
+      <p lang="de">Ohne JavaScript raten wir: <strong>Nein.</strong> Das stimmt an 362 von 365 Tagen (99,2&nbsp;%).</p>
+    </noscript>
+
+    <svg class="scene" viewBox="0 0 240 250" aria-hidden="true" focusable="false">
+      <g class="extra sun"><g class="turn">
+        <path class="rays" d="M0-30V-23M0 23V30M-30 0H-23M23 0H30M-21-21L-16-16M16 16L21 21M-21 21L-16 16M16-16L21-21"/>
+        <circle r="17"/>
+      </g></g>
+      <g class="extra cloud"><path d="M8 58C-2 56 0 40 14 41C14 26 38 22 44 36C54 30 68 38 62 50C70 58 58 62 50 60Z"/></g>
+      <path class="ground" d="M8 228C45 214 82 222 122 219S205 214 232 229C222 243 172 244 118 244S16 242 8 228Z"/>
+      <path class="puddle sad-only" d="M48 232C52 222 92 224 122 225S196 222 198 232S160 242 128 239S46 243 48 232Z"/>
+
+      <g class="extra snowdrops">
+        <path class="stem" d="M30 232Q28 214 38 210M44 236Q44 222 52 219M204 231Q208 214 198 210"/>
+        <path class="bell" d="M38 210C45 211 46 219 42 223L39 219L35 223C32 217 33 212 38 210ZM52 219C58 220 59 227 56 231L53 227L49 231C46 225 47 221 52 219ZM198 210C191 211 190 219 194 223L197 219L201 223C204 217 203 212 198 210Z"/>
+      </g>
+
+      <g class="melt"><g class="motion">
+      <g class="arms happy-only raised twig">
+        <path class="left" d="M86 140C68 132 56 118 40 98M55 115L36 115M46 105L47 88"/>
+        <path class="right" d="M154 140C173 131 186 117 200 97M186 115L207 114M195 104L193 87"/>
+      </g>
+      <g class="arms sad-only twig">
+        <path class="left" d="M86 140C70 148 58 164 50 190M59 171L43 176M53 182L56 199"/>
+        <path class="right" d="M154 140C171 148 183 165 190 191M182 172L199 177M187 182L184 200"/>
+      </g>
+      <g class="arms extra half twig">
+        <path class="left" d="M86 140C68 140 52 134 34 122M49 130L31 133M42 127L40 111"/>
+        <path class="right" d="M154 140C172 140 188 134 206 122M191 130L209 133M198 127L200 111"/>
+      </g>
+      <g class="extra holding twig"><path d="M154 141C170 144 180 136 184 123M177 135L192 137"/></g>
+
+      <path class="snowball" d="M121 148C155 147 178 167 177 191C176 216 153 231 119 230C86 230 63 213 64 189C65 165 88 149 121 148Z"/>
+      <path class="snowball middle" d="M119 104C143 103 161 119 160 139C160 160 142 173 119 172C96 172 79 158 80 138C80 118 97 105 119 104Z"/>
+      <circle class="coal middle" cx="120" cy="143" r="4"/>
+      <circle class="coal middle" cx="119" cy="159" r="4.5"/>
+      <circle class="coal" cx="121" cy="190" r="5"/>
+
+      <g class="head">
+        <path class="snowball" d="M121 46C142 46 156 62 155 80C154 100 139 112 119 111C99 111 85 98 85 79C86 60 101 47 121 46Z"/>
+        <circle class="coal eye" cx="107" cy="71" r="4"/>
+        <circle class="coal eye" cx="133" cy="70" r="4"/>
+        <g class="extra wide">
+          <circle class="white" cx="106" cy="70" r="8.5"/><circle class="white" cx="133" cy="69" r="8.5"/>
+          <circle class="coal" cx="108" cy="70" r="3.5"/><circle class="coal" cx="135" cy="69" r="3.5"/>
+        </g>
+        <path class="extra cheeks" d="M91 85a6 3.500 0 1 0 12 0a6 3.500 0 1 0-12 0M138 82a6 3.500 0 1 0 12 0a6 3.500 0 1 0-12 0"/>
+        <path class="nose" d="M118 77C131 79 144 83 154 87C142 88 130 88 118 86C115 83 115 79 118 77Z"/>
+        <path class="mouth happy-only smile" d="M103 91Q119 108 137 93"/>
+        <path class="mouth sad-only" d="M106 96Q119 85 134 95"/>
+        <path class="extra mouth hope" d="M108 93Q119 100 132 93"/>
+        <path class="extra grin" d="M102 89Q119 91 138 88Q134 107 119 107Q106 106 102 89Z"/>
+        <ellipse class="extra whistle" cx="119" cy="95" rx="4.500" ry="5"/>
+        <path class="brow sad-only" d="M99 65L112 60M128 59L141 65"/>
+        <path class="tear sad-only" d="M106 77C110 83 112 86 111 89C110 94 102 94 101 89C101 86 103 83 106 77Z"/>
+        <g class="hat happy-only">
+          <path class="red" d="M91 58C95 32 111 17 133 19C151 21 165 34 170 56C159 46 150 43 143 45L150 58Z"/>
+          <path class="trim" d="M88 55C108 46 134 46 153 55C157 58 155 66 150 66C131 58 111 58 92 66C85 66 83 58 88 55Z"/>
+          <circle class="trim" cx="171" cy="60" r="9"/>
+        </g>
+        <g class="extra shades">
+          <path class="frame" d="M88 68L95 69M121 69H126M145 68L153 66"/>
+          <path class="lens" d="M94 64H121Q120 80 108 80Q95 80 94 64ZM125 64H146Q146 79 136 79Q126 79 125 64Z"/>
+        </g>
+        <g class="extra flower">
+          <path class="petals" d="M99 50a7 7 0 1 1 8-9a7 7 0 1 1 10 6a7 7 0 1 1-5 11a7 7 0 1 1-13-8Z"/>
+          <circle class="centre" cx="107" cy="49" r="4.500"/>
+        </g>
+        <path class="extra stuck-leaf" d="M128 56C130 42 144 38 158 42C155 55 143 62 128 56ZM124 59L148 47"/>
+        <g class="extra sweat">
+          <path class="drop" d="M92 56C96 62 98 66 97 69C96 74 88 74 87 69C87 66 89 62 92 56Z"/>
+          <path class="drop" d="M150 72C154 78 156 82 155 85C154 90 146 90 145 85C145 82 147 78 150 72Z"/>
+          <path class="drop" d="M84 82C88 88 90 92 89 95C88 100 80 100 79 95C79 92 81 88 84 82Z"/>
+        </g>
+      </g>
+
+      <path class="red scarf" d="M92 103C109 113 132 113 148 103L151 115C143 119 138 120 133 121L139 150L124 153L120 123C109 122 98 119 89 114Z"/>
+      <path class="extra red scarf tail" d="M146 106C170 96 184 112 214 98L218 113C192 130 172 110 148 120Z"/>
+      <g class="arms extra clasped twig">
+        <path d="M86 140C76 160 92 170 117 163M108 165L113 175M109 164L122 171"/>
+        <path d="M154 140C164 160 148 170 123 163M132 165L127 175M131 164L118 171"/>
+      </g>
+      <g class="extra umbrella">
+        <path class="shaft" d="M145 8L184 126Q186 136 176 133"/>
+        <path class="canopy" d="M76 46C84-2 196-8 214 38C200 30 188 30 180 38C168 28 154 28 145 38C134 28 120 30 111 40C102 33 88 34 76 46Z"/>
+      </g>
+      <g class="extra fan">
+        <path class="leafs" d="M184 123L163 98Q185 78 210 98Z"/>
+        <path class="ribs" d="M184 123L174 90M184 123L188 88M184 123L201 93"/>
+      </g>
+      <path class="extra icicles" d="M52 186L56 206L61 184ZM178 184L183 204L188 186ZM144 87L147 102L151 87ZM139 151L142 167L147 149ZM41 176L45 191L50 175Z"/>
+      <g class="extra drips">
+        <path class="drop" d="M62 186C66 192 67 196 66 198C64 202 58 202 57 198C57 196 59 192 62 186Z"/>
+        <path class="drop" d="M178 182C182 188 183 192 182 194C180 198 174 198 173 194C173 192 175 188 178 182Z"/>
+        <path class="drop" d="M84 154C88 160 89 164 88 166C86 170 80 170 79 166C79 164 81 160 84 154Z"/>
+      </g>
+      <g class="extra breath">
+        <circle cx="88" cy="101" r="5"/>
+        <circle cx="72" cy="95" r="8"/>
+      </g>
+      </g></g>
+
+      <g class="extra floating">
+        <path class="pool" d="M20 228C24 208 70 214 104 208S190 206 214 218S216 242 168 240S108 248 66 241S16 244 20 228Z"/>
+        <g class="bob"><path class="scarf" d="M92 232C112 220 128 240 148 228S170 226 172 232L170 241C152 234 140 250 122 241S104 235 96 242Z"/></g>
+        <g class="bob second">
+          <path class="twig-float" d="M40 228L84 219M58 225L52 214M70 222L76 232"/>
+          <path class="twig-float" d="M158 220L204 226M176 222L182 212M188 224L184 235"/>
+        </g>
+        <g class="bob third">
+          <circle class="coal" cx="99" cy="219" r="4.500"/><circle class="coal" cx="123" cy="216" r="4.500"/>
+          <path class="nose" d="M134 217C146 215 160 217 172 214C162 222 148 225 135 225C131 223 131 219 134 217Z"/>
+        </g>
+      </g>
+      <g class="extra fog">
+        <path d="M-40 176C-20 158 30 164 50 172C80 156 130 168 130 180C130 192 -30 194 -40 176Z"/>
+        <path d="M110 214C130 196 170 204 190 208C220 196 280 210 270 222C250 236 130 232 110 214Z"/>
+      </g>
+    </svg>
+  </main>
+</body>
+</html>

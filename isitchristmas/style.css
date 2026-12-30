@@ -1,0 +1,83 @@
+/* Neutral until app.js knows the day and puts .happy, .sad or .eager on <html>. */
+:root {
+  --sky-top: #dde5ee;
+  --sky-bottom: #c6d2df;
+  --text: #1d2836;
+  --accent: #1d2836;
+  --snow: #f4f7fa;
+  --scarf: #8b6a72;
+  background: var(--sky-bottom);
+}
+:root.sad { --sky-top: #8fa0b4; --sky-bottom: #c5ced9; --text: #111a26; --accent: #1d2b40; --snow: #e6ecf2; }
+:root.happy { --sky-top: #07132b; --sky-bottom: #1d3f6c; --text: #fff; --accent: #ffd766; --snow: #fff; --scarf: #d02f3c; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+  color: var(--text);
+  font: 1.125rem/1.4 system-ui, sans-serif;
+  text-align: center;
+}
+
+main { position: relative; max-width: 32rem; }
+p { margin: 0.4em 0; text-wrap: balance; }
+h1 { margin: 0; font-size: 2rem; line-height: 1.1; color: var(--accent); }
+.happy h1 { font-size: clamp(4.5rem, min(26vw, 20vh), 10rem); }
+.sad h1 { font-size: clamp(2.5rem, min(13vw, 10vh), 5rem); text-wrap: balance; }
+#question { font-size: 1rem; letter-spacing: 0.08em; text-transform: uppercase; }
+#countdown { font-weight: 700; }
+
+.scene { display: none; width: min(100%, 44vh, 24rem); margin: 8px auto 0; overflow: visible; }
+.happy .scene, .sad .scene { display: block; }
+.happy .sad-only, .sad .happy-only { display: none; }
+
+.scene path, .scene circle { stroke: #2b3646; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.scene .snowball { fill: var(--snow); }
+.scene .ground { fill: var(--snow); stroke: none; }
+.scene .puddle { fill: #7f9cbd; stroke: #5d7896; }
+.scene .twig path { fill: none; stroke: #5a3d2b; stroke-width: 5; }
+.scene .coal { fill: #2b3646; stroke: none; }
+.scene .nose { fill: #f08a24; }
+.scene .mouth, .scene .brow { fill: none; stroke-width: 4; }
+.scene .red { fill: #d02f3c; }
+.scene .scarf { fill: var(--scarf); }
+.scene .trim { fill: #fff; }
+.scene .tear { fill: #4aa8ee; stroke: #1f6fb0; stroke-width: 1.5; animation: drip 2.8s ease-in infinite; }
+.sad .head { transform: translate(-3px, 2px) rotate(-9deg); transform-origin: 120px 108px; }
+
+@keyframes drip {
+  0%, 55% { transform: translateY(0); opacity: 1; }
+  90% { transform: translateY(22px); opacity: 0; }
+  91% { transform: translateY(0); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+#particles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#particles span {
+  position: absolute;
+  left: var(--x);
+  top: -10px;
+  width: var(--size);
+  height: var(--size);
+  opacity: var(--opacity);
+  animation: fall var(--duration) linear var(--delay) infinite;
+}
+.snow span { border-radius: 50%; background: #fff; }
+
+@keyframes fall {
+  to { transform: translate(var(--drift), 102vh); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #particles, #particles span, .scene *, .flight svg { animation: none !important; }
+  #particles span { top: var(--y); }
+}

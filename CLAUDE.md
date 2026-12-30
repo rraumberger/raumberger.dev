@@ -10,10 +10,11 @@ bundle exec jekyll serve        # dev server at http://localhost:4000, with live
 bundle exec jekyll build        # production-like build into _site/ (JEKYLL_ENV=production to match CI)
 ```
 
-The blog has no tests or linters. Verify changes by building and checking the output in `_site/`. Only the Bergwetter page has unit tests:
+The blog has no tests or linters. Verify changes by building and checking the output in `_site/`. Only the standalone pages (Bergwetter and Is it Christmas) have unit tests:
 
 ```bash
 node --test _tests/bergwetter/*.test.mjs
+node --test _tests/isitchristmas/*.test.mjs
 ```
 
 ## Layout
@@ -77,6 +78,19 @@ Standalone mountain weather page (German and English) for a friend, served at `/
 - `webcams.json` holds webcam links from OpenStreetMap (`contact:webcam`, ODbL: keep the credit in the footer). Regenerate it with `python3 _tools/generate-webcams.py --check` (or `--input FILE` for a saved Overpass response) and commit the result. The page doesn't query Overpass live because the public server is often overloaded. Only link to cameras, never embed them or copy data from their sites. Generator tests: `python3 -B -m unittest _tests/bergwetter/test_generate_webcams.py`.
 - `sw.js` caches `webcams.json` outside `SHELL`, so that a failed download can't break the installation.
 - The free Open-Meteo tier is non-commercial (no ads) and requires the attribution link in the footer.
+
+## Is it Christmas (`isitchristmas/`)
+
+Joke page (German and English) at `/isitchristmas/` that says whether today is Christmas: 24 to 26 December in the visitor's local time. The snowman lives through the year and gets excited during December.
+
+- Plain files without front matter, no build step: `christmas.js` holds dates and texts (no DOM, tests in `_tests/isitchristmas/`, not run by CI), `app.js` the DOM part, plus `index.html`, `style.css`, `scenes.css` and `icon.svg`.
+- Indexed and in the sitemap on purpose, unlike Bergwetter, but not linked from the blog.
+- Language is `?lang=de|en`, else the browser's. Both languages need the same text keys and number of jokes and headlines. The headline on other days depends on how far off Christmas is (`headlineTier`).
+- The joke line follows the same tiers (`jokeLines`): North Pole status lines are mixed into the general jokes from January to 9 December, and replace them from 10 to 22 December.
+- `sceneName` and `moodName` put classes on `<html>`: a month, a December stage or `christmas`. `scenes.css` shows and moves parts of the one inline snowman per class; what falls or drifts is set in `PARTICLES` in `app.js`.
+- Animate only `transform` and `opacity`. A base rule shows how a scene ends up, because with reduced motion all animations are off.
+- Preview another day with `?date=YYYY-MM-DD`; it only works on `localhost` and `127.0.0.1`.
+- The CSP in `index.html` allows no inline styles or `style` attributes; scripts set them through `el.style.setProperty`.
 
 ## Deployment
 
