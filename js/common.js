@@ -31,6 +31,24 @@ document.addEventListener("DOMContentLoaded", function() {
     searchClose();
   });
 
+  // Close an open submenu on a press outside of it and on Escape.
+  // pointerdown, because iOS doesn't send click events to document for plain elements.
+  const dropdowns = document.querySelectorAll(".nav__dropdown");
+
+  document.addEventListener("pointerdown", (e) => {
+    dropdowns.forEach((dropdown) => {
+      if (!dropdown.contains(e.target)) dropdown.open = false;
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key != "Escape") return;
+    dropdowns.forEach((dropdown) => {
+      if (dropdown.open && dropdown.contains(document.activeElement)) dropdown.querySelector("summary").focus();
+      dropdown.open = false;
+    });
+  });
+
   function menuOpen() {
     menuList.classList.add("is-open");
   }

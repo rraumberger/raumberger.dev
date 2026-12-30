@@ -5,6 +5,8 @@ export const TEXTS = {
   en: {
     question: 'Is it Christmas?',
     yes: 'YES!',
+    donate: '🥕 Buy the snowman a carrot',
+    impressum: 'Legal notice',
     headlines: {
       eve: ['So close.'],
       near: ['Almost there.', 'Very nearly.', 'Not quite yet.'],
@@ -65,6 +67,8 @@ export const TEXTS = {
   de: {
     question: 'Ist Weihnachten?',
     yes: 'JA!',
+    donate: '🥕 Spendier dem Schneemann eine Karotte',
+    impressum: 'Impressum',
     headlines: {
       eve: ['Fast!'],
       near: ['Gleich.', 'Beinahe.', 'Noch nicht ganz.'],

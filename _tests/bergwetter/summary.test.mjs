@@ -8,6 +8,7 @@ import { daySummary, hourSlots } from '../../bergwetter/logic.js';
 const HOUR = 3600000;
 const DATE = '2026-12-30';
 const BEFORE = Date.parse('2026-12-29T12:00:00Z');
+const ZONE = 'Europe/Berlin';
 const V = [6, 12]; // local hour ranges of the parts, night counted past midnight
 const N = [12, 18];
 const A = [18, 22];
@@ -26,7 +27,7 @@ function slots(edit = () => {}, hours = 48) {
 }
 const within = ([from, to], values) => (slot, hour) => { if (hour >= from && hour < to) Object.assign(slot, values); };
 const all = (...edits) => (slot, hour) => edits.forEach((e) => e(slot, hour));
-const text = (edit, now = BEFORE, free) => daySummary(slots(edit), DATE, now, free);
+const text = (edit, now = BEFORE, free) => daySummary(slots(edit), DATE, now, ZONE, free);
 const everywhere = (values) => text((slot) => Object.assign(slot, values));
 const morning = (values) => text(within(V, values)).match(/^Vormittags ([^,]*),/)?.[1];
 const berlin = (iso) => Date.parse(`${iso}:00+01:00`);
@@ -148,7 +149,7 @@ test('missing wind data makes no claim', () => {
 test('missing weather data is never good weather', () => {
   assert.equal(everywhere({ cloud: null, code: null, precipitation: null, gust: null }), '');
   assert.equal(everywhere({ precipitation: null }), '');
-  assert.equal(daySummary([], DATE, BEFORE), '');
+  assert.equal(daySummary([], DATE, BEFORE, ZONE), '');
   assert.match(text(within(V, { cloud: null })), /^Nachmittags bis nachts bedeckt\.$/);
   // Strong wind is still reported.
   assert.equal(everywhere({ cloud: null, gust: 60 }), 'Tag und Nacht starker Wind (Böen bis 60 km/h).');
@@ -188,7 +189,7 @@ function response(first, days, offset) {
 test('last listed day: with 7 days of data the night is left out, with 8 it is there', () => {
   const summary = (days) => {
     const r = response('2026-12-30', days, 3600);
-    return daySummary(hourSlots(r, 0, r.hourly.time.length), '2027-01-05', BEFORE);
+    return daySummary(hourSlots(r, 0, r.hourly.time.length), '2027-01-05', BEFORE, ZONE);
   };
   assert.equal(summary(7), 'Vormittags bis abends bedeckt.');
   assert.equal(summary(8), 'Tag und Nacht bedeckt.');
@@ -203,7 +204,7 @@ test('across DST changes the parts follow the Berlin clock', () => {
     const all = hourSlots(r, 0, 72);
     const thunderAt = (iso) => {
       all.forEach((s) => { s.code = s.time === Date.parse(iso) ? 95 : 3; });
-      return daySummary(all, date, Date.parse(`${first}T00:00:00Z`) - 86400000);
+      return daySummary(all, date, Date.parse(`${first}T00:00:00Z`) - 86400000, ZONE);
     };
     // The last hour of the night (05:00 Berlin) and the first one after it.
     assert.match(thunderAt(instants[0]), /nachts Gewitter\.$/);
@@ -273,7 +274,7 @@ test('before 6 on DST change days', () => {
     const slots = hourSlots(r, 0, 96);
     const thunderAt = (iso) => {
       slots.forEach((s) => { s.code = s.time === Date.parse(iso) ? 95 : 3; });
-      return daySummary(slots, date, Date.parse(`${first}T00:00:00Z`) - 86400000);
+      return daySummary(slots, date, Date.parse(`${first}T00:00:00Z`) - 86400000, ZONE);
     };
     assert.equal(thunderAt(inside), 'Vor 6 Uhr Gewitter. Tag und Nacht bedeckt.');
     assert.match(thunderAt(outside), /^Vormittags Gewitter,/);

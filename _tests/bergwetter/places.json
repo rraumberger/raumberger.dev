@@ -1,34 +1,147 @@
 {
   "Matterhorn": [
-    {"name":"Matterhorn","latitude":45.97641,"longitude":7.65861,"elevation":4478,"feature_code":"MT","country":"Schweiz","admin1":"Kanton Wallis"},
-    {"name":"Matterhorn","latitude":-77.66667,"longitude":162.45,"elevation":1600,"feature_code":"MT"},
-    {"name":"Matterhorn","latitude":41.81074,"longitude":-115.37534,"elevation":3250,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Nevada"},
-    {"name":"Matterhorn","latitude":45.22821,"longitude":-117.29823,"elevation":2975,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Oregon"},
-    {"name":"Kaleetan Peak","latitude":47.46233,"longitude":-121.47843,"elevation":1883,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Washington"},
-    {"name":"Matterhorn","latitude":35.05529,"longitude":-112.28767,"elevation":1958,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Arizona"},
-    {"name":"Matterhorn","latitude":-45.55,"longitude":167.16667,"elevation":1314,"feature_code":"PK","country":"Neuseeland","admin1":"Southland"},
-    {"name":"Matterhorn","latitude":75.41667,"longitude":-20.9,"elevation":1129,"feature_code":"PK"},
-    {"name":"Ulvetanna","latitude":-71.85,"longitude":8.33333,"elevation":2931,"feature_code":"PK"},
-    {"name":"Matterhorn Peak","latitude":38.09325,"longitude":-119.38266,"elevation":3653,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Kalifornien"},
-    {"name":"Banner Peak","latitude":37.6966,"longitude":-119.19514,"elevation":3921,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Kalifornien"},
-    {"name":"Matterhorn Peak","latitude":38.06499,"longitude":-107.49589,"elevation":4119,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Colorado"},
-    {"name":"Matterhorn Peak","latitude":52.29972,"longitude":-126.30317,"elevation":2377,"feature_code":"PK","country":"Kanada","admin1":"Britisch-Kolumbien"},
-    {"name":"Matterhorn Point","latitude":47.80411,"longitude":-114.15706,"elevation":955,"feature_code":"CAPE","country":"Vereinigte Staaten","admin1":"Montana"},
-    {"name":"MATTERHORN MOUNTAINS","latitude":-45.5284,"longitude":167.18005,"elevation":1373,"feature_code":"MTS","country":"Neuseeland","admin1":"Southland"},
-    {"name":"Matterhorn Glacier","latitude":-77.68333,"longitude":162.45,"elevation":838,"feature_code":"GLCR"},
-    {"name":"Matterhorngletscher","latitude":45.98618,"longitude":7.66072,"elevation":3225,"feature_code":"GLCR","country":"Schweiz","admin1":"Kanton Wallis"},
-    {"name":"Mount Doonerak","latitude":67.90472,"longitude":-150.62666,"elevation":2094,"feature_code":"MT","country":"Vereinigte Staaten","admin1":"Alaska"}
+    {"name":"Matterhorn","latitude":45.97641,"longitude":7.65861,"elevation":4478.0,"feature_code":"MT","country_code":"CH","country":"Schweiz","admin1":"Kanton Wallis","timezone":"Europe/Zurich"},
+    {"name":"Matterhorn","latitude":-77.66667,"longitude":162.45,"elevation":1600.0,"feature_code":"MT","country_code":"AQ","timezone":"Antarctica/McMurdo"},
+    {"name":"Matterhorn","latitude":41.81074,"longitude":-115.37534,"elevation":3250.0,"feature_code":"MT","country_code":"US","country":"Vereinigte Staaten","admin1":"Nevada","timezone":"America/Los_Angeles"},
+    {"name":"Matterhorn","latitude":45.22821,"longitude":-117.29823,"elevation":2975.0,"feature_code":"MT","country_code":"US","country":"Vereinigte Staaten","admin1":"Oregon","timezone":"America/Los_Angeles"},
+    {"name":"Kaleetan Peak","latitude":47.46233,"longitude":-121.47843,"elevation":1883.0,"feature_code":"MT","country_code":"US","country":"Vereinigte Staaten","admin1":"Washington","timezone":"America/Los_Angeles"},
+    {"name":"Matterhorn","latitude":35.05529,"longitude":-112.28767,"elevation":1958.0,"feature_code":"MT","country_code":"US","country":"Vereinigte Staaten","admin1":"Arizona","timezone":"America/Phoenix"},
+    {"name":"Matterhorn","latitude":-45.55,"longitude":167.16667,"elevation":1314.0,"feature_code":"PK","country_code":"NZ","country":"Neuseeland","admin1":"Southland","timezone":"Pacific/Auckland"},
+    {"name":"Matterhorn","latitude":75.41667,"longitude":-20.9,"elevation":1129.0,"feature_code":"PK","country_code":"GL","timezone":"America/Nuuk"},
+    {"name":"Ulvetanna","latitude":-71.85,"longitude":8.33333,"elevation":2931.0,"feature_code":"PK","country_code":"AQ","timezone":"Antarctica/Syowa"},
+    {"name":"Matterhorn Peak","latitude":38.09325,"longitude":-119.38266,"elevation":3653.0,"feature_code":"MT","country_code":"US","country":"Vereinigte Staaten","admin1":"Kalifornien","timezone":"America/Los_Angeles"},
+    {"name":"Banner Peak","latitude":37.6966,"longitude":-119.19514,"elevation":3921.0,"feature_code":"MT","country_code":"US","country":"Vereinigte Staaten","admin1":"Kalifornien","timezone":"America/Los_Angeles"},
+    {"name":"Matterhorn Peak","latitude":38.06499,"longitude":-107.49589,"elevation":4119.0,"feature_code":"MT","country_code":"US","country":"Vereinigte Staaten","admin1":"Colorado","timezone":"America/Denver"},
+    {"name":"Matterhorn Peak","latitude":52.29972,"longitude":-126.30317,"elevation":2377.0,"feature_code":"PK","country_code":"CA","country":"Kanada","admin1":"Britisch-Kolumbien","timezone":"America/Vancouver"},
+    {"name":"Matterhorn Point","latitude":47.80411,"longitude":-114.15706,"elevation":955.0,"feature_code":"CAPE","country_code":"US","country":"Vereinigte Staaten","admin1":"Montana","timezone":"America/Denver"},
+    {"name":"MATTERHORN MOUNTAINS","latitude":-45.5284,"longitude":167.18005,"elevation":1373.0,"feature_code":"MTS","country_code":"NZ","country":"Neuseeland","admin1":"Southland","timezone":"Pacific/Auckland"},
+    {"name":"Matterhorn Glacier","latitude":-77.68333,"longitude":162.45,"elevation":838.0,"feature_code":"GLCR","country_code":"AQ","timezone":"Antarctica/McMurdo"},
+    {"name":"Matterhorngletscher","latitude":45.98618,"longitude":7.66072,"elevation":3225.0,"feature_code":"GLCR","country_code":"CH","country":"Schweiz","admin1":"Kanton Wallis","timezone":"Europe/Zurich"},
+    {"name":"Mount Doonerak","latitude":67.90472,"longitude":-150.62666,"elevation":2094.0,"feature_code":"MT","country_code":"US","country":"Vereinigte Staaten","admin1":"Alaska","timezone":"America/Anchorage"}
   ],
   "Triglav": [
     {"name":"Triglav","latitude":46.37823,"longitude":13.83671,"elevation":2864,"feature_code":"PK","country":"Slowenien","admin1":"Gemeinde Bohinj"},
     {"name":"Triglav","latitude":42.71667,"longitude":25.1,"elevation":1949,"feature_code":"MTS","country":"Bulgarien","admin1":"Stara Zagora"}
   ],
-  "Ortler": [
-    {"name":"Ortlerspids","latitude":74.36667,"longitude":-21.18333,"elevation":1216,"feature_code":"PK"}
-  ],
   "Ortles": [
-    {"name":"Ortles","latitude":46.50929,"longitude":10.54458,"elevation":3905,"feature_code":"MT","country":"Italien","admin1":"Trentino-Südtirol"},
-    {"name":"Ortles","latitude":46.50804,"longitude":10.54619,"elevation":3761,"feature_code":"MTS","country":"Italien","admin1":"Trentino-Südtirol"},
-    {"name":"Ortlesbrunn","latitude":49.72968,"longitude":11.63152,"elevation":492,"feature_code":"PPL","country":"Deutschland","admin1":"Bayern"}
+    {"name":"Ortles","latitude":46.50929,"longitude":10.54458,"elevation":3905.0,"feature_code":"MT","country_code":"IT","country":"Italien","admin1":"Trentino-Südtirol","timezone":"Europe/Rome"},
+    {"name":"Ortles","latitude":46.50804,"longitude":10.54619,"elevation":3761.0,"feature_code":"MTS","country_code":"IT","country":"Italien","admin1":"Trentino-Südtirol","timezone":"Europe/Rome"},
+    {"name":"Ortlesbrunn","latitude":49.72968,"longitude":11.63152,"elevation":492.0,"feature_code":"PPL","country_code":"DE","country":"Deutschland","admin1":"Bayern","timezone":"Europe/Berlin"}
+  ],
+  "London": [
+    {"name":"London","latitude":51.50853,"longitude":-0.12574,"elevation":25.0,"feature_code":"PPLC","country_code":"GB","country":"Vereinigtes Königreich","admin1":"England","timezone":"Europe/London","population":8961989},
+    {"name":"London","latitude":42.98339,"longitude":-81.23304,"elevation":252.0,"feature_code":"PPL","country_code":"CA","country":"Kanada","admin1":"Ontario","timezone":"America/Toronto","population":422324},
+    {"name":"London","latitude":39.88645,"longitude":-83.44825,"elevation":321.0,"feature_code":"PPLA2","country_code":"US","country":"Vereinigte Staaten","admin1":"Ohio","timezone":"America/New_York","population":10060},
+    {"name":"London","latitude":37.12898,"longitude":-84.08326,"elevation":378.0,"feature_code":"PPLA2","country_code":"US","country":"Vereinigte Staaten","admin1":"Kentucky","timezone":"America/New_York","population":8126},
+    {"name":"London","latitude":35.32897,"longitude":-93.25296,"elevation":116.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"Arkansas","timezone":"America/Chicago","population":1046},
+    {"name":"London","latitude":30.67685,"longitude":-99.57645,"elevation":519.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"Texas","timezone":"America/Chicago","population":180},
+    {"name":"London","latitude":38.19455,"longitude":-81.36872,"elevation":196.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"West Virginia","timezone":"America/New_York"},
+    {"name":"London","latitude":36.47606,"longitude":-119.44318,"elevation":91.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"Kalifornien","timezone":"America/Los_Angeles","population":1869},
+    {"name":"London","latitude":-24.76667,"longitude":30.86667,"elevation":1515.0,"feature_code":"PPL","country_code":"ZA","country":"Südafrika","admin1":"Mpumalanga","timezone":"Africa/Johannesburg"},
+    {"name":"London","latitude":-24.30262,"longitude":30.5725,"elevation":589.0,"feature_code":"PPL","country_code":"ZA","country":"Südafrika","admin1":"Limpopo Provinz","timezone":"Africa/Johannesburg"}
+  ],
+  "Paris": [
+    {"name":"Paris","latitude":48.85341,"longitude":2.3488,"elevation":42.0,"feature_code":"PPLC","country_code":"FR","country":"Frankreich","admin1":"Île-de-France","timezone":"Europe/Paris","population":2138551},
+    {"name":"Paris","latitude":33.66094,"longitude":-95.55551,"elevation":183.0,"feature_code":"PPLA2","country_code":"US","country":"Vereinigte Staaten","admin1":"Texas","timezone":"America/Chicago","population":24782},
+    {"name":"Paris","latitude":36.302,"longitude":-88.32671,"elevation":157.0,"feature_code":"PPLA2","country_code":"US","country":"Vereinigte Staaten","admin1":"Tennessee","timezone":"America/Chicago","population":10150},
+    {"name":"Paris","latitude":38.2098,"longitude":-84.25299,"elevation":257.0,"feature_code":"PPLA2","country_code":"US","country":"Vereinigte Staaten","admin1":"Kentucky","timezone":"America/New_York","population":9870},
+    {"name":"Paris","latitude":39.61115,"longitude":-87.69614,"elevation":220.0,"feature_code":"PPLA2","country_code":"US","country":"Vereinigte Staaten","admin1":"Illinois","timezone":"America/Chicago","population":8432},
+    {"name":"Paris","latitude":44.25979,"longitude":-70.50062,"elevation":247.0,"feature_code":"PPLA2","country_code":"US","country":"Vereinigte Staaten","admin1":"Maine","timezone":"America/New_York","population":5073},
+    {"name":"Paris","latitude":39.48087,"longitude":-92.00128,"elevation":211.0,"feature_code":"PPLA2","country_code":"US","country":"Vereinigte Staaten","admin1":"Missouri","timezone":"America/Chicago","population":1176},
+    {"name":"Paris","latitude":42.22715,"longitude":-111.40104,"elevation":1818.0,"feature_code":"PPLA2","country_code":"US","country":"Vereinigte Staaten","admin1":"Idaho","timezone":"America/Boise","population":506},
+    {"name":"Paris","latitude":35.29203,"longitude":-93.72992,"elevation":123.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"Arkansas","timezone":"America/Chicago","population":3443},
+    {"name":"París","latitude":8.05267,"longitude":-80.55379,"elevation":22.0,"feature_code":"PPLA3","country_code":"PA","country":"Panama","admin1":"Provinz Herrera","timezone":"America/Panama","population":894},
+    {"name":"Paris","latitude":41.02649,"longitude":44.25409,"elevation":1816.0,"feature_code":"MT","country_code":"AM","country":"Armenien","admin1":"Lori","timezone":"Asia/Yerevan"}
+  ],
+  "Innsbruck": [
+    {"name":"Innsbruck","latitude":47.26266,"longitude":11.39454,"elevation":570.0,"feature_code":"PPLA","country_code":"AT","country":"Österreich","admin1":"Tirol","timezone":"Europe/Vienna","population":132493},
+    {"name":"Flughafen Innsbruck","latitude":47.26022,"longitude":11.34396,"elevation":580.0,"feature_code":"AIRP","country_code":"AT","country":"Österreich","admin1":"Tirol","timezone":"Europe/Vienna"},
+    {"name":"Innsbruck Nature Center","latitude":45.07333,"longitude":-93.22917,"elevation":289.0,"feature_code":"PRK","country_code":"US","country":"Vereinigte Staaten","admin1":"Minnesota","timezone":"America/Chicago"}
+  ],
+  "Zugspitze": [
+    {"name":"Zugspitze","latitude":47.42118,"longitude":10.98635,"elevation":2962.0,"feature_code":"MT","country_code":"DE","country":"Deutschland","admin1":"Bayern","timezone":"Europe/Berlin"}
+  ],
+  "Fuji": [
+    {"name":"Fuji","latitude":35.16667,"longitude":138.68333,"elevation":9.0,"feature_code":"PPLA2","country_code":"JP","country":"Japan","admin1":"Präfektur Shizuoka","timezone":"Asia/Tokyo","population":245392},
+    {"name":"Fujisawa","latitude":35.34926,"longitude":139.47665,"elevation":12.0,"feature_code":"PPLA2","country_code":"JP","country":"Japan","admin1":"Präfektur Kanagawa","timezone":"Asia/Tokyo","population":439728},
+    {"name":"Fuji","latitude":29.14819,"longitude":105.37391,"elevation":291.0,"feature_code":"PPLA3","country_code":"CN","country":"China","admin1":"Sichuan","timezone":"Asia/Shanghai","population":131927},
+    {"name":"Fujieda","latitude":34.86667,"longitude":138.26666,"elevation":22.0,"feature_code":"PPLA2","country_code":"JP","country":"Japan","admin1":"Präfektur Shizuoka","timezone":"Asia/Tokyo","population":145032},
+    {"name":"Fujin","latitude":47.24723,"longitude":132.02957,"elevation":60.0,"feature_code":"PPLA3","country_code":"CN","country":"China","admin1":"Heilongjiang","timezone":"Asia/Shanghai","population":89442},
+    {"name":"Fujia","latitude":33.81889,"longitude":105.95361,"elevation":1010.0,"feature_code":"PPLA4","country_code":"CN","country":"China","admin1":"Gansu","timezone":"Asia/Shanghai","population":23660},
+    {"name":"Fuji","latitude":24.47303,"longitude":120.83077,"elevation":152.0,"feature_code":"PPL","country_code":"TW","country":"Taiwan","admin1":"Taiwan","timezone":"Asia/Taipei"},
+    {"name":"Fuji","latitude":34.4,"longitude":114.8,"elevation":58.0,"feature_code":"PPL","country_code":"CN","country":"China","admin1":"Henan","timezone":"Asia/Shanghai"},
+    {"name":"Fuji","latitude":43.83629,"longitude":144.73296,"elevation":133.0,"feature_code":"PPL","country_code":"JP","country":"Japan","admin1":"Hokkaido","timezone":"Asia/Tokyo"},
+    {"name":"Fuji","latitude":-4.89647,"longitude":-79.80176,"elevation":3068.0,"feature_code":"PPL","country_code":"PE","country":"Peru","admin1":"Piura","timezone":"America/Lima"}
+  ],
+  "Everest": [
+    {"name":"Everest","latitude":39.67722,"longitude":-95.4247,"elevation":350.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"Kansas","timezone":"America/Chicago","population":280},
+    {"name":"Everest","latitude":46.8597,"longitude":-97.2212,"elevation":284.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"North Dakota","timezone":"America/Chicago"},
+    {"name":"Everest","latitude":-14.27924,"longitude":-67.74312,"elevation":443.0,"feature_code":"PPL","country_code":"BO","country":"Bolivien","admin1":"La Paz","timezone":"America/La_Paz"},
+    {"name":"Everest","latitude":19.01643,"longitude":-98.22444,"elevation":2114.0,"feature_code":"PPLX","country_code":"MX","country":"Mexiko","admin1":"Puebla","timezone":"America/Mexico_City"},
+    {"name":"Everest II","latitude":19.01913,"longitude":-98.22461,"elevation":2112.0,"feature_code":"PPLX","country_code":"MX","country":"Mexiko","admin1":"Puebla","timezone":"America/Mexico_City"},
+    {"name":"Everest Island","latitude":44.56094,"longitude":-75.71086,"elevation":73.0,"feature_code":"ISL","country_code":"CA","country":"Kanada","admin1":"Ontario","timezone":"America/New_York"},
+    {"name":"Everest North Summit","latitude":28.02411,"longitude":86.91525,"elevation":7543.0,"feature_code":"PK","country_code":"CN","country":"China","admin1":"Tibet","timezone":"Asia/Shanghai"},
+    {"name":"Everest and Jennings Helistop Number 1","latitude":34.04473,"longitude":-118.44563,"elevation":71.0,"feature_code":"AIRP","country_code":"US","country":"Vereinigte Staaten","admin1":"Kalifornien","timezone":"America/Los_Angeles"}
+  ],
+  "Mount Everest": [
+    {"name":"Mount Everest","latitude":27.98791,"longitude":86.92529,"elevation":8848.0,"feature_code":"MT","country_code":"NP","country":"Nepal","timezone":"Asia/Kathmandu"},
+    {"name":"Mount Everest","latitude":-30.0318,"longitude":150.6346,"elevation":556.0,"feature_code":"MT","country_code":"AU","country":"Australien","admin1":"New South Wales","timezone":"Australia/Sydney"},
+    {"name":"Mount Everest","latitude":-28.16624,"longitude":29.17319,"elevation":2025.0,"feature_code":"MT","country_code":"ZA","country":"Südafrika","admin1":"Freistaat","timezone":"Africa/Johannesburg"}
+  ],
+  "Chur": [
+    {"name":"Chur","latitude":46.84986,"longitude":9.53287,"elevation":601.0,"feature_code":"PPLA","country_code":"CH","country":"Schweiz","admin1":"Kanton Graubünden","timezone":"Europe/Zurich","population":35373},
+    {"name":"Chūru","latitude":28.30415,"longitude":74.96718,"elevation":291.0,"feature_code":"PPL","country_code":"IN","country":"Indien","admin1":"Bundesstaat Rajasthan","timezone":"Asia/Kolkata","population":120157},
+    {"name":"Chur","latitude":34.96211,"longitude":75.83961,"elevation":5290.0,"feature_code":"MT","country_code":"PK","country":"Pakistan","admin1":"Gilgit-Baltistan","timezone":"Asia/Karachi"},
+    {"name":"Chūr","latitude":30.87102,"longitude":77.48149,"elevation":3551.0,"feature_code":"MT","country_code":"IN","country":"Indien","admin1":"Bundesstaat Himachal Pradesh","timezone":"Asia/Kolkata"},
+    {"name":"Chur","latitude":30.27359,"longitude":67.229,"elevation":2744.0,"feature_code":"MT","country_code":"PK","country":"Pakistan","admin1":"Belutschistan","timezone":"Asia/Karachi"}
+  ],
+  "Bern": [
+    {"name":"Bern","latitude":46.94809,"longitude":7.44744,"elevation":549.0,"feature_code":"PPLC","country_code":"CH","country":"Schweiz","admin1":"Kanton Bern","timezone":"Europe/Zurich","population":121631},
+    {"name":"Bern","latitude":39.96222,"longitude":-95.97194,"elevation":390.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"Kansas","timezone":"America/Chicago","population":166},
+    {"name":"Bern","latitude":51.74833,"longitude":5.16528,"elevation":5.0,"feature_code":"PPL","country_code":"NL","country":"Niederlande","admin1":"Gelderland","timezone":"Europe/Amsterdam"},
+    {"name":"Bern","latitude":42.33965,"longitude":-111.38604,"elevation":1819.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"Idaho","timezone":"America/Boise"},
+    {"name":"Berne","latitude":40.65782,"longitude":-84.95191,"elevation":258.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"Indiana","timezone":"America/Indiana/Indianapolis","population":4084},
+    {"name":"Berne","latitude":42.62535,"longitude":-74.13346,"elevation":296.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"New York","timezone":"America/New_York","population":2794}
+  ],
+  "Auckland": [
+    {"name":"Auckland","latitude":-36.84853,"longitude":174.76349,"elevation":43.0,"feature_code":"PPLA","country_code":"NZ","country":"Neuseeland","admin1":"Region Auckland","timezone":"Pacific/Auckland","population":1547200},
+    {"name":"Auckland","latitude":36.588,"longitude":-119.10678,"elevation":390.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"Kalifornien","timezone":"America/Los_Angeles"},
+    {"name":"Auckland Park","latitude":-26.18135,"longitude":28.00385,"elevation":1702.0,"feature_code":"PPL","country_code":"ZA","country":"Südafrika","admin1":"Gauteng","timezone":"Africa/Johannesburg"},
+    {"name":"Geogeumdo","latitude":34.46121,"longitude":127.17686,"elevation":449.0,"feature_code":"ISL","country_code":"KR","country":"Südkorea","admin1":"Jeollanam-do","timezone":"Asia/Seoul"}
+  ],
+  "Kilimanjaro": [
+    {"name":"Kilimandscharo","latitude":-3.07583,"longitude":37.35333,"elevation":5895.0,"feature_code":"MT","country_code":"TZ","country":"Tansania","admin1":"Kilimandscharo","timezone":"Africa/Dar_es_Salaam"},
+    {"name":"Kilimanjaro","latitude":22.95554,"longitude":-97.89724,"elevation":105.0,"feature_code":"PPL","country_code":"MX","country":"Mexiko","admin1":"Tamaulipas","timezone":"America/Monterrey"},
+    {"name":"West Kilimanjaro Landing Ground","latitude":-3.04875,"longitude":36.99995,"elevation":1311.0,"feature_code":"AIRF","country_code":"TZ","country":"Tansania","admin1":"Kilimandscharo","timezone":"Africa/Dar_es_Salaam"},
+    {"name":"Flughafen Kilimanjaro","latitude":-3.42941,"longitude":37.07446,"elevation":893.0,"feature_code":"AIRP","country_code":"TZ","country":"Tansania","admin1":"Kilimandscharo","timezone":"Africa/Dar_es_Salaam"}
+  ],
+  "Etna": [
+    {"name":"Etna","latitude":39.95729,"longitude":-82.68183,"elevation":324.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"Ohio","timezone":"America/New_York","population":1215},
+    {"name":"Etna","latitude":44.8209,"longitude":-69.11115,"elevation":71.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"Maine","timezone":"America/New_York","population":1052},
+    {"name":"Etna","latitude":41.45681,"longitude":-122.89476,"elevation":895.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"Kalifornien","timezone":"America/Los_Angeles","population":716},
+    {"name":"Etna","latitude":43.03325,"longitude":-111.01105,"elevation":1777.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"Wyoming","timezone":"America/Denver","population":164},
+    {"name":"Etna","latitude":43.69285,"longitude":-72.22176,"elevation":233.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"New Hampshire","timezone":"America/New_York"},
+    {"name":"Etna","latitude":42.48507,"longitude":-76.38355,"elevation":311.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"New York","timezone":"America/New_York"},
+    {"name":"Etna","latitude":63.70575,"longitude":-19.19054,"elevation":1216.0,"feature_code":"PK","country_code":"IS","country":"Island","admin1":"Süden","timezone":"Atlantic/Reykjavik"},
+    {"name":"Etna","latitude":40.50424,"longitude":-79.94894,"elevation":227.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"Pennsylvanien","timezone":"America/New_York","population":3401}
+  ],
+  "Cotopaxi": [
+    {"name":"Cotopaxi","latitude":-0.68917,"longitude":-78.42889,"elevation":5315.0,"feature_code":"MT","country_code":"EC","country":"Ecuador","admin1":"Provinz Pichincha","timezone":"America/Guayaquil"},
+    {"name":"Cotopaxi","latitude":38.37028,"longitude":-105.68806,"elevation":1939.0,"feature_code":"PPL","country_code":"US","country":"Vereinigte Staaten","admin1":"Colorado","timezone":"America/Denver","population":47},
+    {"name":"Cotopaxi","latitude":-20.18588,"longitude":30.77075,"elevation":1520.0,"feature_code":"MT","country_code":"ZW","country":"Simbabwe","admin1":"Provinz Masvingo","timezone":"Africa/Harare"},
+    {"name":"Cotopaxi","latitude":0.80383,"longitude":-79.59165,"elevation":62.0,"feature_code":"PPL","country_code":"EC","country":"Ecuador","admin1":"Provinz Esmeraldas","timezone":"America/Guayaquil"}
+  ],
+  "Mount Cook": [
+    {"name":"Mount Cook","latitude":50.1664,"longitude":-122.80273,"elevation":2676.0,"feature_code":"MT","country_code":"CA","country":"Kanada","admin1":"Britisch-Kolumbien","timezone":"America/Vancouver"},
+    {"name":"Mount Cook","latitude":-43.59513,"longitude":170.14217,"elevation":3724.0,"feature_code":"MT","country_code":"NZ","country":"Neuseeland","admin1":"Canterbury Region","timezone":"Pacific/Auckland"},
+    {"name":"Mount Cook","latitude":60.18105,"longitude":-139.98106,"elevation":4058.0,"feature_code":"MT","country_code":"US","country":"Vereinigte Staaten","admin1":"Alaska","timezone":"America/Yakutat"},
+    {"name":"Mount Cook","latitude":-37.06236,"longitude":147.6807,"elevation":1050.0,"feature_code":"MT","country_code":"AU","country":"Australien","admin1":"Victoria","timezone":"Australia/Melbourne"},
+    {"name":"Mount Cook","latitude":60.18201,"longitude":-139.98126,"elevation":4196.0,"feature_code":"MT","country_code":"CA","country":"Kanada","admin1":"Yukon","timezone":"America/Yakutat"},
+    {"name":"Mount Cook","latitude":-43.39411,"longitude":147.33754,"elevation":478.0,"feature_code":"MT","country_code":"AU","country":"Australien","admin1":"Tasmanien","timezone":"Australia/Hobart"},
+    {"name":"Mount Cook","latitude":52.19993,"longitude":-119.31917,"elevation":2088.0,"feature_code":"MT","country_code":"CA","country":"Kanada","admin1":"Britisch-Kolumbien","timezone":"America/Vancouver"},
+    {"name":"Mount Cook","latitude":-18.16667,"longitude":144.23334,"elevation":426.0,"feature_code":"MT","country_code":"AU","country":"Australien","admin1":"Queensland","timezone":"Australia/Brisbane"}
+  ],
+  "Mount Auckland": [
+    {"name":"Mount Auckland","latitude":-36.43333,"longitude":174.46667,"elevation":89.0,"feature_code":"MT","country_code":"NZ","country":"Neuseeland","admin1":"Region Auckland","timezone":"Pacific/Auckland"}
   ]
 }

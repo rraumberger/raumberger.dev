@@ -21,7 +21,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 16px 16px 8px;
   background: linear-gradient(var(--sky-top), var(--sky-bottom));
   color: var(--text);
   font: 1.125rem/1.4 system-ui, sans-serif;
@@ -36,7 +36,7 @@ h1 { margin: 0; font-size: 2rem; line-height: 1.1; color: var(--accent); }
 #question { font-size: 1rem; letter-spacing: 0.08em; text-transform: uppercase; }
 #countdown { font-weight: 700; }
 
-.scene { display: none; width: min(100%, 44vh, 24rem); margin: 8px auto 0; overflow: visible; }
+.scene { display: none; width: min(100%, 41vh, 24rem); margin: 4px auto 0; overflow: visible; }
 .happy .scene, .sad .scene { display: block; }
 .happy .sad-only, .sad .happy-only { display: none; }
 
@@ -60,6 +60,28 @@ h1 { margin: 0; font-size: 2rem; line-height: 1.1; color: var(--accent); }
   91% { transform: translateY(0); opacity: 0; }
   100% { transform: translateY(0); opacity: 1; }
 }
+
+/* Its own light background keeps it readable on every sky, day or night. */
+.donate {
+  position: relative;
+  display: inline-block;
+  margin-top: 4px;
+  padding: 0.3em 0.8em;
+  border: 1px solid #5d6b7e;
+  border-radius: 2rem;
+  background: rgb(255 255 255 / 88%);
+  color: #1d2836;
+  font-size: 0.9rem;
+  text-wrap: balance;
+  text-decoration: none;
+  text-shadow: none;
+}
+.donate:hover { background: #fff; }
+/* A dark ring inside a light one shows on both kinds of sky. */
+.donate:focus-visible { outline: 3px solid #1d2836; box-shadow: 0 0 0 6px #fff; }
+
+.impressum { display: block; width: fit-content; margin: 0 auto; padding: 0.2em 0.5em; color: inherit; font-size: 0.8rem; }
+.impressum:focus-visible { outline: 3px solid currentcolor; outline-offset: 1px; border-radius: 4px; }
 
 #particles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 #particles span {

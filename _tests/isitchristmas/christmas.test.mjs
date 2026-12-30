@@ -60,6 +60,16 @@ test('both languages have the same texts and the same number of jokes', () => {
   assert.doesNotMatch(JSON.stringify(TEXTS), /\u2014/);
 });
 
+test('the donation link is labelled in both languages', () => {
+  assert.equal(TEXTS.en.donate, '🥕 Buy the snowman a carrot');
+  assert.equal(TEXTS.de.donate, '🥕 Spendier dem Schneemann eine Karotte');
+});
+
+test('the legal notice link is labelled in both languages', () => {
+  assert.equal(TEXTS.en.impressum, 'Legal notice');
+  assert.equal(TEXTS.de.impressum, 'Impressum');
+});
+
 test('verdict on normal days', () => {
   assert.equal(verdict(at(2026, 12, 23), 'en').countdown, '1 day to go');
   assert.equal(verdict(at(2026, 12, 23), 'de').countdown, 'Noch 1 Tag');

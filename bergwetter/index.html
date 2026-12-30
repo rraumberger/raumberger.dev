@@ -5,11 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="robots" content="noindex">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#0f2238">
-  <title data-i18n="title">Bergwetter – Wetter für Gipfel und Touren in den Alpen</title>
-  <meta name="description" data-i18n-content="description" content="Bergwetter für die Alpen: Temperatur, Höhenwind, Nullgradgrenze und Warnungen für Wanderungen, Skitouren und Klettern.">
+  <title data-i18n="title">Bergwetter – Wetter für Gipfel und Touren in den Alpen und weltweit</title>
+  <meta name="description" data-i18n-content="description" content="Bergwetter für die Alpen und weltweit: Temperatur, Höhenwind, Nullgradgrenze und Warnungen für Wanderungen, Skitouren und Klettern.">
+  <link rel="canonical" href="https://raumberger.dev/bergwetter/">
+  <meta property="og:title" data-i18n-content="title" content="Bergwetter – Wetter für Gipfel und Touren in den Alpen und weltweit">
+  <meta property="og:description" data-i18n-content="description" content="Bergwetter für die Alpen und weltweit: Temperatur, Höhenwind, Nullgradgrenze und Warnungen für Wanderungen, Skitouren und Klettern.">
+  <meta property="og:url" content="https://raumberger.dev/bergwetter/">
+  <meta property="og:type" content="website">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -31,7 +35,7 @@
       </div>
 
       <div class="search">
-        <label for="q" class="visually-hidden" data-i18n="searchLabel">Berg oder Ort in den Alpen suchen</label>
+        <label for="q" class="visually-hidden" data-i18n="searchLabel">Berg oder Ort weltweit suchen</label>
         <div class="search-row">
           <input id="q" class="form-control" type="search" placeholder="Berg oder Ort suchen …" data-i18n-placeholder="searchPlaceholder" autocomplete="off" spellcheck="false"
                  role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results">
@@ -53,6 +57,7 @@
       <div>
         <h2 id="place-name">Zugspitze</h2>
         <p id="place-info"></p>
+        <p id="place-zone" hidden></p>
         <p id="place-age"></p>
       </div>
       <button id="fav" type="button" class="btn-plain" aria-pressed="false" hidden></button>
@@ -132,15 +137,19 @@
 
   <footer class="wrap">
     <p><strong data-i18n="disclaimerStrong">Kein Ersatz für den amtlichen Bergwetterbericht und den Lawinenlagebericht.</strong>
-      <span data-i18n="disclaimer">Alle Werte sind Modellprognosen und können vor Ort deutlich abweichen.</span></p>
+      <span data-i18n="disclaimer">Alle Werte sind Modellprognosen und können vor Ort deutlich abweichen. Außerhalb Mitteleuropas sind die Modelle oft gröber, Vorhersagen für einzelne Gipfel können dort ungenauer sein.</span></p>
     <p><a href="https://open-meteo.com/" rel="noopener">Weather data by Open-Meteo.com</a>,
       <span data-i18n="license">Lizenz</span> <a href="https://creativecommons.org/licenses/by/4.0/deed.de" data-i18n-href="licenseUrl" rel="noopener">CC BY 4.0</a>.
-      <span data-i18n="placeNames">Ortsnamen:</span> <a href="https://www.geonames.org/" rel="noopener">GeoNames</a>.
+      <span data-i18n="placeNames">Ortsnamen und Vulkane:</span> <a href="https://www.geonames.org/" rel="noopener">GeoNames</a>
+      (<a href="https://creativecommons.org/licenses/by/4.0/deed.de" data-i18n-href="licenseUrl" rel="noopener">CC BY 4.0</a>).
       <span data-i18n="webcamLocations">Webcam-Standorte:</span> <a href="https://www.openstreetmap.org/copyright" data-i18n="osmCredit" rel="noopener">© OpenStreetMap-Mitwirkende</a> (ODbL).</p>
+    <p><a class="donate" href="https://ko-fi.com/derraumbear" target="_blank" rel="noopener" data-i18n="donate">☕ Kaffee spendieren</a></p>
+    <p><a href="/impressum/" data-i18n="impressum">Impressum</a></p>
     <p><strong data-i18n="privacyTitle">Datenschutz:</strong> <span data-i18n="privacy">Für die Abfragen werden deine IP-Adresse, deine Suchbegriffe und die abgefragten Koordinaten
       (auch die deines GPS-Standorts) an Open-Meteo übertragen. Favoriten, die gewählte Sprache und zuletzt geladene Daten bleiben auf deinem Gerät.
       Webcams und Karten liegen auf externen Seiten, die du beim Öffnen besuchst. Die Kartenlinks übergeben dabei die Koordinaten
-      des gewählten Orts (auch die deines GPS-Standorts) an opencctv.org oder openstreetmap.org.</span></p>
+      des gewählten Orts (auch die deines GPS-Standorts) an opencctv.org oder openstreetmap.org.
+      Der Spendenlink führt zu Ko-fi, einer externen Seite. Vor dem Anklicken wird nichts dorthin übertragen.</span></p>
   </footer>
 </body>
 </html>

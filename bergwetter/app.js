@@ -2,10 +2,10 @@
 import './lang.js';
 import { t } from './i18n.js';
 import {
-  RED_KMH, START_MOUNTAIN, YELLOW_KMH, ageText, berlinParts, compass, computeWarnings, currentIndex, daySummary,
-  freeWindAt, freeWindApplies, hourSlots, kindKey, levelLabel, levelList, mountainId, nearestLevel, osmUrl, parseWebcams, pickWebcams,
-  placeName, precipitationType, rankResults, regionText, searchTerm, weather, webUrl, webcamDetails, webcamMapUrl, webcamTitle,
-  windSeverity,
+  RED_KMH, START_MOUNTAIN, YELLOW_KMH, ageText, compass, computeWarnings, currentIndex, dataZone, daySummary, findPlaces,
+  freeWindAt, freeWindApplies, hourSlots, inAlps, kindKey, knownZone, levelLabel, levelList, mountainId, nearestLevel, osmUrl, parseVolcanoes, parseWebcams, pickWebcams,
+  placeName, precipitationType, regionText, weather, webUrl, webcamDetails, webcamMapUrl, webcamTitle,
+  windSeverity, zonedParts, zoneNote,
 } from './logic.js';
 import { fetchLevels, fetchPlaces, fetchTerrain, fetchWind } from './api.js';
 import { chartSeries, renderChart, renderLegend, renderTable } from './charts.js';
@@ -48,9 +48,9 @@ const metres = (v) => `${Math.round(v)} m`;
 const num = (v, digits = 0) => (typeof v === 'number'
   ? (Number(v.toFixed(digits)) || 0).toLocaleString(t().locale, { maximumFractionDigits: digits })
   : '–');
-function when(ms) {
+function when(ms, zone) {
   if (ms <= Date.now()) return t().now;
-  return t().when(ms, berlinParts(ms).date === berlinParts(Date.now()).date);
+  return t().when(ms, zonedParts(ms, zone).date === zonedParts(Date.now(), zone).date, zone);
 }
 
 /* Loading */
@@ -63,7 +63,10 @@ function selectMountain(mountain) {
   }
   state.mountain = mountain;
   state.data = store.readData(id);
-  if (state.data) state.mountain = { ...mountain, elevation: mountain.elevation ?? state.data.mountain?.elevation };
+  if (state.data) {
+    const saved = state.data.mountain;
+    state.mountain = { ...mountain, elevation: mountain.elevation ?? saved?.elevation, zone: mountain.zone ?? saved?.zone };
+  }
   state.levelKey = 'summit';
   state.custom = null;
   state.problem = '';
@@ -83,6 +86,7 @@ async function load({ force = false } = {}) {
   const mountain = state.mountain;
   const id = mountainId(mountain);
   const fresh = state.data?.wind && Date.now() - state.data.savedAt < FRESH_MS
+    && state.data.mountain?.zone === mountain.zone
     && currentIndex(state.data.levels[0].data) >= 0;
   if (fresh && !force) {
     state.loading = false;
@@ -107,13 +111,19 @@ async function load({ force = false } = {}) {
         if (signal.aborted || elevation == null) throw error;
       }
     }
-    const summit = { ...mountain, elevation };
+    let summit = { ...mountain, elevation };
     const levels = levelList(elevation, valley, mountain.kind);
-    const [responses, wind] = await Promise.all([
+    const fetchAll = () => Promise.all([
       fetchLevels(summit, levels.map((l) => l.height), signal),
       // Without the free-air wind the rest is still worth showing.
       fetchWind(summit, signal).catch(() => null),
     ]);
+    let [responses, wind] = await fetchAll();
+    if (!summit.zone && responses[0].timezone) {
+      summit = { ...summit, zone: responses[0].timezone };
+      // The API chose a zone this browser cannot show: ask again, which then means GMT.
+      if (!knownZone(summit.zone)) [responses, wind] = await fetchAll();
+    }
     if (run !== loadRun) return;
     state.mountain = summit;
     state.data = {
@@ -201,8 +211,11 @@ function renderStatus() {
   $('notice').hidden = !text;
   $('retry').hidden = loading || !(problem || expired);
   const info = [regionText(mountain), mountain.elevation != null ? metres(mountain.elevation) : null];
-  const today = data && berlinParts(data.savedAt).date === berlinParts(Date.now()).date;
+  const today = data && new Date(data.savedAt).toDateString() === new Date().toDateString();
   $('place-info').textContent = info.filter(Boolean).join(' · ');
+  const note = data ? zoneNote(dataZone(activeLevel().data), data.mountain?.zone, Date.now(), -new Date().getTimezoneOffset()) : '';
+  $('place-zone').textContent = note;
+  $('place-zone').hidden = !note;
   $('place-age').textContent = data ? t().asOf(data.savedAt, today) : '';
 }
 
@@ -309,6 +322,7 @@ function warningBox(kind, iconName, title, text) {
 }
 
 function renderWarnings(level, start) {
+  const zone = dataZone(level.data);
   const n = state.windowHours;
   const useFree = freeWindApplies(level.height, state.data.valley);
   const hours = hourSlots(level.data, start, n).map((s) => ({
@@ -322,11 +336,11 @@ function renderWarnings(level, start) {
   const { wind, thunder } = computeWarnings(hours, codeSeries);
   const boxes = [];
   if (thunder) {
-    boxes.push(warningBox('red', 'thunder', t().thunderTitle, t().thunderText(when(thunder.time))));
+    boxes.push(warningBox('red', 'thunder', t().thunderTitle, t().thunderText(when(thunder.time, zone))));
   }
   if (wind) {
     const speed = num(Math.max(Math.round(wind.value), (wind.severity === 'red' ? RED_KMH : YELLOW_KMH) + 1));
-    boxes.push(warningBox(wind.severity, 'warning', t().windTitle[wind.severity], t().windText(speed, wind.source, level.height, when(wind.time))));
+    boxes.push(warningBox(wind.severity, 'warning', t().windTitle[wind.severity], t().windText(speed, wind.source, level.height, when(wind.time, zone))));
   }
   if (!boxes.length) {
     const noFree = useFree && hours.some((h) => h.free === null);
@@ -347,14 +361,16 @@ function renderChartSection(level, start) {
   const height = freeWindApplies(level.height, state.data.valley) ? level.height : null;
   const series = chartSeries(state.tab, slots, state.data.wind, height);
   renderLegend($('legend'), state.tab, series);
-  renderChart($('chart'), state.tab, slots, series);
-  renderTable($('table'), slots, series);
+  const zone = dataZone(level.data);
+  renderChart($('chart'), state.tab, slots, series, zone);
+  renderTable($('table'), slots, series, zone);
 }
 
 function renderDays(level) {
   const daily = level.data.daily;
   const now = Date.now();
-  const today = berlinParts(now).date;
+  const zone = dataZone(level.data);
+  const today = zonedParts(now, zone).date;
   const slots = hourSlots(level.data, 0, level.data.hourly.time.length);
   const freeAt = freeWindApplies(level.height, state.data.valley)
     ? (ms) => freeWindAt(state.data.wind, level.height, ms)?.speed ?? null
@@ -368,7 +384,7 @@ function renderDays(level) {
     const gust = daily.wind_gusts_10m_max[i];
     const severity = windSeverity(gust);
     const rain = (daily.rain_sum[i] ?? 0) + (daily.showers_sum[i] ?? 0);
-    const summary = daySummary(slots, date, now, freeAt);
+    const summary = daySummary(slots, date, now, zone, freeAt);
     return el('li', {}, icon(sky.icon),
       el('div', {},
         el('p', { className: 'day', textContent: date === today ? t().today : t().day(new Date(`${date}T12:00:00Z`)) }),
@@ -421,6 +437,7 @@ function renderWebcams() {
     el('span', { textContent: webcamDetails(c, mountain) }),
     el('small', { textContent: c.host })))));
   $('cams-none').hidden = !webcams || found.length > 0;
+  $('cams-none').textContent = inAlps(mountain) ? t().noWebcams : t().webcamsAlpsOnly;
   $('cams-note').hidden = !found.length;
   $('cams-map').replaceChildren(externalLink(webcamMapUrl(mountain), el('b', { textContent: t().allWebcams })));
   $('cams-osm').replaceChildren(externalLink(osmUrl(mountain), el('b', { textContent: t().osmLink })));
@@ -460,6 +477,19 @@ let matches = [];
 let active = -1;
 let searchTimer = null;
 let searchAbort = null;
+let volcanoRequest = null;
+
+// Loaded with the first search. Without it the search works, and the next one tries again.
+function loadVolcanoes() {
+  volcanoRequest ??= fetch('volcanoes.json', { signal: AbortSignal.timeout?.(8000) })
+    .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
+    .then(parseVolcanoes)
+    .catch(() => {
+      volcanoRequest = null;
+      return [];
+    });
+  return volcanoRequest;
+}
 
 function closeResults() {
   clearTimeout(searchTimer);
@@ -493,7 +523,9 @@ async function search(query) {
   const { signal } = searchAbort;
   $('search-status').textContent = t().searching;
   try {
-    const found = rankResults(await fetchPlaces(searchTerm(query), signal));
+    const volcanoes = await loadVolcanoes();
+    if (signal.aborted) return;
+    const found = await findPlaces(query, { fetch: (name) => fetchPlaces(name, t().lang, signal), volcanoes, signal });
     if (signal.aborted) return;
     matches = found;
     active = -1;

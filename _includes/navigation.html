@@ -1,7 +1,18 @@
 <ul class="nav__list list-reset">
   {% for item in site.data.settings.menu-settings.menu-items %}
   <li class="nav__item">
+    {% if item.submenu -%}
+    <details class="nav__dropdown">
+      <summary class="nav__link">{{ item.title }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+      <ul class="nav__submenu list-reset">
+        {%- for subitem in item.submenu %}
+        <li><a href="{{ subitem.url | relative_url }}" class="nav__sublink">{{ subitem.title }}</a></li>
+        {%- endfor %}
+      </ul>
+    </details>
+    {%- else -%}
     <a href="{{ item.url | relative_url }}" class="nav__link">{{ item.title }}</a>
+    {%- endif %}
   </li>
   {% endfor %}
 </ul>

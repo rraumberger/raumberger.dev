@@ -9,8 +9,9 @@ self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE)
     .then(async (cache) => {
       await cache.addAll(SHELL.map((url) => new Request(url, { cache: 'reload' })));
-      // Not part of the shell: it is large and optional, so a failure must not break the installation.
-      await cache.add(new Request('webcams.json', { cache: 'no-cache', signal: AbortSignal.timeout?.(10000) })).catch(() => {});
+      // Not part of the shell: they are large and optional, so a failure must not break the installation.
+      await Promise.all(['webcams.json', 'volcanoes.json'].map((url) => cache
+        .add(new Request(url, { cache: 'no-cache', signal: AbortSignal.timeout?.(10000) })).catch(() => {})));
     })
     .then(() => self.skipWaiting()));
 });

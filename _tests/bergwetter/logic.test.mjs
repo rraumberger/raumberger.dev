@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as L from '../../bergwetter/logic.js';
+import { setLanguage } from '../../bergwetter/i18n.js';
 
 // Recorded Open-Meteo geocoding responses, reduced to the fields in use (place names: GeoNames, CC BY 4.0).
 const places = JSON.parse(readFileSync(new URL('places.json', import.meta.url)));
@@ -31,16 +32,16 @@ test('autumn DST change: series with the old offset stays on the right hour', ()
   const i = L.currentIndex(r, Date.parse('2026-10-25T01:30:00Z'));
   const t = L.epochMs(r.hourly.time[i], 7200);
   assert.equal(t, Date.parse('2026-10-25T01:00:00Z'));
-  assert.equal(L.berlinParts(t).hour, 2);
-  assert.equal(L.berlinParts(Date.parse('2026-10-25T00:00:00Z')).hour, 2);
+  assert.equal(L.zonedParts(t, 'Europe/Berlin').hour, 2);
+  assert.equal(L.zonedParts(Date.parse('2026-10-25T00:00:00Z'), 'Europe/Berlin').hour, 2);
 });
 
 test('spring DST change: 02:00 local does not exist, labels skip it', () => {
   const r = series('2026-03-28T00:00', 96, 3600);
   const before = r.hourly.time[L.currentIndex(r, Date.parse('2026-03-29T00:30:00Z'))];
   const after = r.hourly.time[L.currentIndex(r, Date.parse('2026-03-29T01:30:00Z'))];
-  assert.equal(L.berlinParts(L.epochMs(before, 3600)).hour, 1);
-  assert.equal(L.berlinParts(L.epochMs(after, 3600)).hour, 3);
+  assert.equal(L.zonedParts(L.epochMs(before, 3600), 'Europe/Berlin').hour, 1);
+  assert.equal(L.zonedParts(L.epochMs(after, 3600), 'Europe/Berlin').hour, 3);
 });
 
 test('stale or future data has no current hour', () => {
@@ -160,41 +161,200 @@ test('valley estimate', () => {
   assert.equal(L.valleyHeight([]), null);
 });
 
-const search = (n) => L.rankResults(places[n]);
+const search = (n) => L.rankResults(places[n], n === 'Ortles' ? 'Ortler' : n);
 
-test('Matterhorn: Alpine peak only, not Nevada', () => {
+const names = (list) => list.map((m) => `${m.name}, ${m.region || '-'}`);
+
+test('Matterhorn: the Alpine peak first, then the namesakes by height, country named', () => {
   const r = search('Matterhorn');
-  assert.ok(r.length >= 1);
-  assert.equal(r[0].name, 'Matterhorn');
+  assert.equal(r.length, 8);
+  assert.deepEqual(names(r).slice(0, 3), ['Matterhorn, Kanton Wallis, Schweiz', 'Matterhorn, Nevada, Vereinigte Staaten',
+    'Matterhorn, Oregon, Vereinigte Staaten']);
+  assert.equal(r[0].zone, 'Europe/Zurich');
   assert.equal(r[0].kind, 'peak');
-  assert.ok(r.every((m) => m.lon > 4.5 && m.lon < 17));
 });
-test('Triglav: the Slovenian one', () => {
+test('Triglav: the Slovenian one first', () => {
   const r = search('Triglav');
   assert.equal(r[0].name, 'Triglav');
   assert.match(r[0].region, /Slowenien/);
-  assert.ok(r.every((m) => m.lat > 43.5 && m.lon < 17));
+  assert.match(r[1].region, /Bulgarien/);
 });
-test('Ortler: alias query, shown as Ortler', () => {
+test('Ortler: alias query, shown as Ortler, in both languages', () => {
   assert.equal(L.searchTerm('  Ortler '), 'Ortles');
   assert.equal(L.searchTerm('Watzmann'), 'Watzmann');
-  assert.deepEqual(search('Ortler'), []);
   const r = search('Ortles');
   assert.equal(r[0].name, 'Ortler');
   assert.equal(r[0].elevation, 3905);
+  setLanguage('en');
+  try {
+    assert.equal(search('Ortles')[0].name, 'Ortler');
+  } finally {
+    setLanguage('de');
+  }
 });
-test('ranking: junk dropped, mountains before settlements, at most 5', () => {
+test('London: the city, then the other city, then the mountain named "Mount London"', () => {
+  const r = L.rankResults([
+    { name: 'Mount London', feature_code: 'MT', elevation: 2300, latitude: 59, longitude: -134, country: 'Kanada' },
+    ...places.London,
+  ], 'london');
+  assert.deepEqual(r.slice(0, 3).map((m) => m.name), ['London', 'London', 'Mount London']);
+  assert.match(r[0].region, /Vereinigtes Königreich/);
+  assert.match(r[1].region, /Kanada/);
+});
+test('Paris, Bern, Auckland: the city before mountains of the name', () => {
+  assert.deepEqual([search('Paris')[0].kind, search('Paris')[0].zone], ['place', 'Europe/Paris']);
+  assert.equal(search('Paris')[1].kind, 'peak');
+  assert.match(search('Bern')[0].region, /Schweiz/);
+  assert.equal(search('Bern')[0].name, 'Bern');
+  assert.equal(L.rankResults([...places.Auckland, ...places['Mount Auckland']], 'Auckland')[0].kind, 'place');
+});
+test('Chur: the Alpine town before the higher mountain in Pakistan', () => {
+  const [a, b] = search('Chur');
+  assert.deepEqual([a.name, a.kind, a.region], ['Chur', 'place', 'Kanton Graubünden, Schweiz']);
+  assert.deepEqual([b.kind, b.elevation], ['peak', 5290]);
+});
+test('an Alpine place needs 500 inhabitants to come first', () => {
+  const town = { name: 'Chur', latitude: 46.85, longitude: 9.53, elevation: 600, feature_code: 'PPL' };
+  const peak = { name: 'Chur', latitude: 35, longitude: 74, elevation: 5290, feature_code: 'MT' };
+  const first = (population) => L.rankResults([{ ...town, ...(population && { population }) }, peak], 'Chur')[0].kind;
+  assert.deepEqual([undefined, 499, 500].map(first), ['peak', 'peak', 'place']);
+});
+test('mountains of one name: the higher one first', () => {
+  const r = search('Mount Cook').filter((m) => m.kind === 'peak');
+  assert.ok(r[0].elevation >= r[1].elevation && r[1].elevation >= r[2].elevation);
+});
+test('Innsbruck and Zugspitze', () => {
+  assert.deepEqual(names(search('Innsbruck')), ['Innsbruck, Tirol, Österreich']);
+  assert.equal(search('Zugspitze')[0].zone, 'Europe/Berlin');
+});
+test('Fuji: towns only without the volcano list', () => {
+  const r = search('Fuji');
+  assert.ok(r.every((m) => m.kind === 'place'));
+  assert.equal(r[0].name, 'Fuji');
+});
+test('Everest: the exact name finds towns, "Mount Everest" the mountain', () => {
+  assert.equal(search('Everest')[0].kind, 'place');
+  const [m] = search('Mount Everest');
+  assert.deepEqual([m.elevation, m.kind, m.zone], [8848, 'peak', 'Asia/Kathmandu']);
+});
+test('ranking: junk dropped, mountains before settlements, at most 8, elevation limits', () => {
   const base = { latitude: 47, longitude: 11, country: 'Österreich' };
   const r = L.rankResults([
     { ...base, name: 'Dorf', feature_code: 'PPL', elevation: 900 },
     { ...base, name: 'Müll', feature_code: 'MT', elevation: -9999 },
     { ...base, name: 'See', feature_code: 'LK', elevation: 900 },
-    ...[1, 2, 3, 4, 5].map((i) => ({ ...base, latitude: 46 + i / 10, name: `Gipfel${i}`, feature_code: 'PK', elevation: 2000 })),
-  ]);
-  assert.equal(r.length, 5);
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => ({ ...base, latitude: 46 + i / 10, name: `Gipfel${i}`, feature_code: 'PK', elevation: 2000 })),
+  ], 'Gipfel');
+  assert.equal(r.length, 8);
   assert.ok(r.every((m) => m.name.startsWith('Gipfel')));
   assert.equal(r[0].region, 'Österreich');
+  assert.ok(!('zone' in r[0]));
+  const at = (elevation) => L.rankResults([{ ...base, name: 'X', feature_code: 'PPL', elevation }], 'X').length;
+  assert.deepEqual([-451, -450, 8900, 8901].map(at), [0, 1, 1, 0]);
   assert.deepEqual(L.rankResults(undefined), []);
+});
+
+const volcanoes = L.parseVolcanoes(JSON.parse(readFileSync(new URL('../../bergwetter/volcanoes.json', import.meta.url))));
+const find = (query, results = []) => L.rankResults(results, query, volcanoes);
+
+test('volcano list: compact, attributed, loads completely', () => {
+  const file = JSON.parse(readFileSync(new URL('../../bergwetter/volcanoes.json', import.meta.url)));
+  assert.match(file.attribution, /GeoNames/);
+  assert.match(file.license, /CC BY 4\.0/);
+  assert.equal(volcanoes.length, file.volcanoes.length);
+  assert.ok(volcanoes.length > 600);
+  assert.ok(volcanoes.every((v) => L.knownZone(v.zone)));
+  assert.throws(() => L.parseVolcanoes({}));
+  assert.deepEqual(L.parseVolcanoes({ volcanoes: [null, ['', null, null, [], 'IT', 1, 2, 3, 'UTC'], ['X', null, null, null, 'IT', 'a', 2, 3]] }), []);
+});
+
+test('volcanoes are found by every name, ignoring case and accents', () => {
+  const expected = {
+    Fuji: 3776, 'mount fuji': 3776, Fujisan: 3776, Etna: 3344, Ätna: 3344, atna: 3344, Vesuv: 1281, Vesuvio: 1281, Teide: 3718,
+    Stromboli: 924, Kazbek: 5033, 'Mount St. Helens': 2549, Hekla: 1491, Rinjani: 3726, Semeru: 3676, Bromo: 2329,
+    Villarrica: 2860, Chimborazo: 6267, 'Piton de la Fournaise': 2631, Kilimanjaro: 5895,
+  };
+  for (const [query, elevation] of Object.entries(expected)) {
+    const [m] = find(query);
+    assert.deepEqual([m?.elevation, m?.kind], [elevation, 'peak'], query);
+    assert.ok(m.zone, query);
+  }
+});
+
+test('volcanoes are named in the language of the page', () => {
+  assert.deepEqual([find('Etna')[0].name, find('Etna')[0].region], ['Ätna', 'Italien']);
+  setLanguage('en');
+  try {
+    assert.deepEqual([find('Ätna')[0].name, find('Ätna')[0].region], ['Mount Etna', 'Italy']);
+  } finally {
+    setLanguage('de');
+  }
+});
+
+test('partial names: from three letters on, after the geocoder results', () => {
+  const town = { name: 'Vesuvia', latitude: 1, longitude: 1, elevation: 1, feature_code: 'PPL' };
+  assert.deepEqual(find('Vesu', [town]).map((m) => m.name), ['Vesuvia', 'Vesuv']);
+  assert.deepEqual(find('Ve', [town]).map((m) => m.name), ['Vesuvia']);
+});
+
+test('the volcano before a city only for Fuji', () => {
+  const r = find('Fuji', places.Fuji);
+  assert.deepEqual(r.slice(0, 2).map((m) => [m.kind, m.elevation]), [['peak', 3776], ['place', 9]]);
+  assert.equal(find('Etna', places.Etna)[0].elevation, 3344);
+});
+
+test('a mountain of the geocoder and the list appears once, with the list\'s height and the geocoder\'s region', () => {
+  const r = find('Cotopaxi', places.Cotopaxi);
+  const same = r.filter((m) => Math.abs(m.lat + 0.68) < 0.1);
+  assert.equal(same.length, 1);
+  assert.equal(same[0].elevation, 5896);
+  assert.match(same[0].region, /Ecuador/);
+  assert.notEqual(same[0].region, 'Ecuador');
+  assert.equal(find('Kilimanjaro', places.Kilimanjaro).filter((m) => m.elevation === 5895).length, 1);
+  assert.equal(find('Kilimanjaro', places.Kilimanjaro)[0].elevation, 5895);
+});
+
+test('second query: single words without a high mountain of that name', () => {
+  assert.equal(L.needsMountQuery('Everest', places.Everest, volcanoes), true);
+  assert.equal(L.needsMountQuery('Mount Everest', places['Mount Everest'], volcanoes), false);
+  assert.equal(L.needsMountQuery('Zugspitze', places.Zugspitze, volcanoes), false);
+  assert.equal(L.needsMountQuery('Fuji', places.Fuji, volcanoes), false);
+  assert.equal(L.needsMountQuery('Etna', places.Etna, []), true);
+  assert.equal(L.needsMountQuery('Etna', places.Etna, volcanoes), false);
+});
+
+test('findPlaces: Everest gives Mount Everest, with one extra request at most', async () => {
+  const asked = [];
+  const fetch = async (name) => {
+    asked.push(name);
+    return places[name] ?? [];
+  };
+  const [first] = await L.findPlaces('Everest', { fetch, volcanoes });
+  assert.deepEqual([first.name, first.elevation], ['Mount Everest', 8848]);
+  assert.deepEqual(asked, ['Everest', 'Mount Everest']);
+  asked.length = 0;
+  await L.findPlaces('Nirgendwo', { fetch, volcanoes });
+  assert.equal(asked.length, 2);
+});
+
+test('findPlaces: a failed second query is ignored, a failed first one is not', async () => {
+  const second = async (name) => (name.startsWith('Mount ') ? Promise.reject(new Error('429')) : places.Everest);
+  assert.equal((await L.findPlaces('Everest', { fetch: second }))[0].name, 'Everest');
+  await assert.rejects(L.findPlaces('Everest', { fetch: () => Promise.reject(new Error('down')) }));
+});
+
+test('findPlaces: no second request after an abort', async () => {
+  const controller = new AbortController();
+  const asked = [];
+  await L.findPlaces('Everest', {
+    signal: controller.signal,
+    fetch: async (name) => {
+      asked.push(name);
+      controller.abort();
+      return [];
+    },
+  });
+  assert.deepEqual(asked, ['Everest']);
 });
 
 test('weather texts and compass', () => {

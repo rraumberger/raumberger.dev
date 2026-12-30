@@ -1,5 +1,4 @@
 // Every user-visible text and locale, in German and English with identical keys. No DOM, so node can import it.
-export const ZONE = 'Europe/Berlin';
 export const LANGUAGES = ['de', 'en'];
 
 /** ?lang= wins over the saved choice, which wins over the browser's language. Unknown values are ignored. */
@@ -9,22 +8,35 @@ export function pickLanguage({ param, stored, browser } = {}) {
   return String(browser ?? '').toLowerCase().startsWith('de') ? 'de' : 'en';
 }
 
-const formats = (locale) => {
-  const make = (options) => new Intl.DateTimeFormat(locale, { timeZone: ZONE, ...options });
-  const clock = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
-  return {
-    time: make(clock),
-    weekday: make({ weekday: 'short' }),
-    dayTime: make({ weekday: 'short', ...clock }),
+const clock = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+
+/** Formatters for the clock of one place; `zone` is required, Intl would silently take the device's. */
+function formats(locale) {
+  const cache = new Map();
+  return (zone) => {
+    let made = cache.get(zone);
+    if (!made) {
+      if (!zone) throw new RangeError('no time zone');
+      const make = (options) => new Intl.DateTimeFormat(locale, { timeZone: zone, ...options });
+      made = { time: make(clock), weekday: make({ weekday: 'short' }), dayTime: make({ weekday: 'short', ...clock }) };
+      cache.set(zone, made);
+    }
+    return made;
   };
-};
+}
+
+// "Last updated" is about the device, so it is shown on the device's clock. Made on each use,
+// because a formatter keeps the zone the device had when it was made.
+const device = (locale, options) => (ms) => new Intl.DateTimeFormat(locale, options).format(ms);
 
 const de = formats('de-DE');
-const deDateTime = new Intl.DateTimeFormat('de-DE', { timeZone: ZONE, day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+const deTime = device('de-DE', clock);
+const deDateTime = device('de-DE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 const deDay = new Intl.DateTimeFormat('de-DE', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric' });
 
 const en = formats('en-GB');
-const enDateTime = new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const enTime = device('en-GB', clock);
+const enDateTime = device('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const enDay = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
 
 const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -95,10 +107,10 @@ export const TEXTS = {
     locale: 'de-DE',
 
     // Static page. index.html holds the same German texts as the fallback.
-    title: 'Bergwetter – Wetter für Gipfel und Touren in den Alpen',
-    description: 'Bergwetter für die Alpen: Temperatur, Höhenwind, Nullgradgrenze und Warnungen für Wanderungen, Skitouren und Klettern.',
+    title: 'Bergwetter – Wetter für Gipfel und Touren in den Alpen und weltweit',
+    description: 'Bergwetter für die Alpen und weltweit: Temperatur, Höhenwind, Nullgradgrenze und Warnungen für Wanderungen, Skitouren und Klettern.',
     languageNav: 'Sprache',
-    searchLabel: 'Berg oder Ort in den Alpen suchen',
+    searchLabel: 'Berg oder Ort weltweit suchen',
     searchPlaceholder: 'Berg oder Ort suchen …',
     useLocation: 'Meinen Standort verwenden',
     searchResults: 'Suchergebnisse',
@@ -120,16 +132,19 @@ export const TEXTS = {
     daysNote: 'Texte automatisch aus den Modelldaten erzeugt. Nacht: 22 bis 6 Uhr.',
     webcams: 'Webcams',
     noWebcams: 'Keine Webcam im Umkreis von 15 km bekannt.',
+    webcamsAlpsOnly: 'Die Kameraliste deckt nur die Alpen ab.',
     webcamsNote: 'Meist regelmäßig aktualisierte Bilder. Ob eine Kamera erreichbar ist, hängt vom Betreiber ab.',
     disclaimerStrong: 'Kein Ersatz für den amtlichen Bergwetterbericht und den Lawinenlagebericht.',
-    disclaimer: 'Alle Werte sind Modellprognosen und können vor Ort deutlich abweichen.',
+    disclaimer: 'Alle Werte sind Modellprognosen und können vor Ort deutlich abweichen. Außerhalb Mitteleuropas sind die Modelle oft gröber, Vorhersagen für einzelne Gipfel können dort ungenauer sein.',
     license: 'Lizenz',
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/deed.de',
-    placeNames: 'Ortsnamen:',
+    placeNames: 'Ortsnamen und Vulkane:',
     webcamLocations: 'Webcam-Standorte:',
     osmCredit: '© OpenStreetMap-Mitwirkende',
+    donate: '☕ Kaffee spendieren',
+    impressum: 'Impressum',
     privacyTitle: 'Datenschutz:',
-    privacy: 'Für die Abfragen werden deine IP-Adresse, deine Suchbegriffe und die abgefragten Koordinaten (auch die deines GPS-Standorts) an Open-Meteo übertragen. Favoriten, die gewählte Sprache und zuletzt geladene Daten bleiben auf deinem Gerät. Webcams und Karten liegen auf externen Seiten, die du beim Öffnen besuchst. Die Kartenlinks übergeben dabei die Koordinaten des gewählten Orts (auch die deines GPS-Standorts) an opencctv.org oder openstreetmap.org.',
+    privacy: 'Für die Abfragen werden deine IP-Adresse, deine Suchbegriffe und die abgefragten Koordinaten (auch die deines GPS-Standorts) an Open-Meteo übertragen. Favoriten, die gewählte Sprache und zuletzt geladene Daten bleiben auf deinem Gerät. Webcams und Karten liegen auf externen Seiten, die du beim Öffnen besuchst. Die Kartenlinks übergeben dabei die Koordinaten des gewählten Orts (auch die deines GPS-Standorts) an opencctv.org oder openstreetmap.org. Der Spendenlink führt zu Ko-fi, einer externen Seite. Vor dem Anklicken wird nichts dorthin übertragen.',
 
     // Places and levels
     target: { peak: 'Gipfel', place: 'Ort', gps: 'Standort' },
@@ -156,12 +171,14 @@ export const TEXTS = {
     precipitation: { mixed: 'Gemischt', snow: 'Schnee', rain: 'Regen', other: 'Niederschlag', none: 'trocken' },
 
     // Time
-    weekday: (ms) => de.weekday.format(ms),
+    weekday: (ms, zone) => de(zone).weekday.format(ms),
     day: (ms) => deDay.format(ms),
-    hourLabel: (hour) => `${hour} Uhr`,
-    when: (ms, today) => `${today ? `heute ${de.time.format(ms)}` : de.dayTime.format(ms)} Uhr`,
+    hourLabel: (hour, minute = '00') => (minute === '00' ? `${hour} Uhr` : `${hour}:${minute} Uhr`),
+    when: (ms, today, zone) => `${today ? `heute ${de(zone).time.format(ms)}` : de(zone).dayTime.format(ms)} Uhr`,
     now: 'jetzt',
-    asOf: (ms, today) => `Stand ${(today ? de.time : deDateTime).format(ms)} Uhr`,
+    asOf: (ms, today) => `Stand ${(today ? deTime : deDateTime)(ms)} Uhr`,
+    localTimes: (offset) => `Alle Zeiten in Ortszeit (${offset}).`,
+    zoneUnknown: (offset) => `Dein Browser kennt die Zeitzone dieses Orts nicht. Alle Zeiten in GMT (${offset}).`,
     age: (ms) => {
       const minutes = Math.max(0, Math.round(ms / 60000));
       if (minutes < 1) return 'gerade eben';
@@ -246,7 +263,7 @@ export const TEXTS = {
     // Search and GPS
     searching: 'Suche …',
     resultCount: (n) => `${n} Treffer`,
-    nothingFound: 'Nichts gefunden. Gesucht wird nur in den Alpen; probiere eine andere Schreibweise.',
+    nothingFound: 'Nichts gefunden. Probiere eine andere Schreibweise.',
     searchDown: 'Die Suche ist gerade nicht erreichbar.',
     gpsUnsupported: 'Dieses Gerät unterstützt keine Standortbestimmung.',
     gpsLocating: 'Standort wird bestimmt …',
@@ -276,10 +293,10 @@ export const TEXTS = {
     lang: 'en',
     locale: 'en-GB',
 
-    title: 'Bergwetter – mountain weather for summits and tours in the Alps',
-    description: 'Mountain weather for the Alps: temperature, wind aloft, freezing level and warnings for hiking, ski touring and climbing.',
+    title: 'Bergwetter – mountain weather for summits and tours in the Alps and worldwide',
+    description: 'Mountain weather for the Alps and worldwide: temperature, wind aloft, freezing level and warnings for hiking, ski touring and climbing.',
     languageNav: 'Language',
-    searchLabel: 'Search for a mountain or place in the Alps',
+    searchLabel: 'Search for a mountain or place worldwide',
     searchPlaceholder: 'Search mountain or place …',
     useLocation: 'Use my location',
     searchResults: 'Search results',
@@ -301,16 +318,19 @@ export const TEXTS = {
     daysNote: 'Texts generated automatically from the model data. Night: 22:00 to 6:00.',
     webcams: 'Webcams',
     noWebcams: 'No webcam known within 15 km.',
+    webcamsAlpsOnly: 'The camera list only covers the Alps.',
     webcamsNote: 'Images are usually updated regularly. Whether a camera is available depends on its operator.',
     disclaimerStrong: 'Not a substitute for the official mountain weather report and the avalanche bulletin.',
-    disclaimer: 'All values are model forecasts and can differ considerably on site.',
+    disclaimer: 'All values are model forecasts and can differ considerably on site. Outside Central Europe the models are often coarser, so forecasts for single summits can be less accurate.',
     license: 'Licence',
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/deed.en',
-    placeNames: 'Place names:',
+    placeNames: 'Place names and volcanoes:',
     webcamLocations: 'Webcam locations:',
     osmCredit: '© OpenStreetMap contributors',
+    donate: '☕ Buy me a coffee',
+    impressum: 'Legal notice',
     privacyTitle: 'Privacy:',
-    privacy: 'To fetch the data, your IP address, your search terms and the requested coordinates (including those of your GPS location) are sent to Open-Meteo. Favourites, the chosen language and recently loaded data stay on your device. Webcams and maps are on external sites, which you visit when you open them. The map links pass the coordinates of the selected place (including those of your GPS location) to opencctv.org or openstreetmap.org.',
+    privacy: 'To fetch the data, your IP address, your search terms and the requested coordinates (including those of your GPS location) are sent to Open-Meteo. Favourites, the chosen language and recently loaded data stay on your device. Webcams and maps are on external sites, which you visit when you open them. The map links pass the coordinates of the selected place (including those of your GPS location) to opencctv.org or openstreetmap.org. The donation link leads to Ko-fi, a separate website. Nothing is sent there before you click it.',
 
     target: { peak: 'Summit', place: 'Town', gps: 'Location' },
     freezingAt: { peak: 'at the summit point', place: 'for the town', gps: 'at your location' },
@@ -334,13 +354,15 @@ export const TEXTS = {
     unknownWeather: 'Unknown',
     precipitation: { mixed: 'Mixed', snow: 'Snow', rain: 'Rain', other: 'Precipitation', none: 'dry' },
 
-    weekday: (ms) => en.weekday.format(ms),
+    weekday: (ms, zone) => en(zone).weekday.format(ms),
     // Some ICU versions put a comma after the weekday.
     day: (ms) => enDay.format(ms).replace(',', ''),
-    hourLabel: (hour) => `${hour}:00`,
-    when: (ms, today) => `${today ? 'today' : en.weekday.format(ms)} at ${en.time.format(ms)}`,
+    hourLabel: (hour, minute = '00') => `${hour}:${minute}`,
+    when: (ms, today, zone) => `${today ? 'today' : en(zone).weekday.format(ms)} at ${en(zone).time.format(ms)}`,
     now: 'now',
-    asOf: (ms, today) => `As of ${(today ? en.time : enDateTime).format(ms)}`,
+    asOf: (ms, today) => `As of ${(today ? enTime : enDateTime)(ms)}`,
+    localTimes: (offset) => `All times are local to this place (${offset}).`,
+    zoneUnknown: (offset) => `Your browser does not know this place's time zone. All times are in GMT (${offset}).`,
     age: (ms) => {
       const minutes = Math.max(0, Math.round(ms / 60000));
       if (minutes < 1) return 'just now';
@@ -417,7 +439,7 @@ export const TEXTS = {
 
     searching: 'Searching …',
     resultCount: (n) => plural(n, 'result'),
-    nothingFound: 'Nothing found. Only the Alps are searched; try a different spelling.',
+    nothingFound: 'Nothing found. Try a different spelling.',
     searchDown: 'Search is currently unavailable.',
     gpsUnsupported: 'This device does not support location.',
     gpsLocating: 'Finding your location …',

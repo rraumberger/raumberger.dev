@@ -1,7 +1,11 @@
 import { t } from './i18n.js';
-import { RED_KMH, YELLOW_KMH, berlinParts, freeWindAt } from './logic.js';
+import { RED_KMH, YELLOW_KMH, freeWindAt, zonedParts } from './logic.js';
 
-const hourLabel = (ms) => t().hourLabel(String(berlinParts(ms).hour).padStart(2, '0'));
+const two = (n) => String(n).padStart(2, '0');
+const hourLabel = (ms, zone) => {
+  const { hour, minute } = zonedParts(ms, zone);
+  return t().hourLabel(two(hour), two(minute));
+};
 const fmt = (v, digits = 0) => (typeof v === 'number' ? v.toLocaleString(t().locale, { maximumFractionDigits: digits }) : '–');
 
 // Names of custom properties in style.css, which differ between the light and dark theme.
@@ -74,11 +78,13 @@ const guides = {
     ctx.save();
     ctx.font = 'bold 12px system-ui, sans-serif';
     ctx.fillStyle = opts.colors.text;
+    const local = opts.times.map((time) => zonedParts(time, opts.zone));
     opts.times.forEach((time, i) => {
-      if (berlinParts(time).hour !== 0) return;
+      // A new date, not the hour 0: some zones skip midnight when the clocks change.
+      if (i ? local[i].date === local[i - 1].date : local[i].hour !== 0) return;
       const px = x.getPixelForValue(i);
       line(px, a.top, px, a.bottom, opts.colors.day, 2);
-      if (px < a.right - 20) ctx.fillText(opts.weekday(time), px + 4, a.top + 12);
+      if (px < a.right - 20) ctx.fillText(opts.weekday(time, opts.zone), px + 4, a.top + 12);
     });
     if (opts.zero) line(a.left, y.getPixelForValue(0), a.right, y.getPixelForValue(0), opts.colors.zero, 2);
     if (opts.thresholds) {
@@ -93,8 +99,8 @@ let chart = null;
 let lastRender = null;
 let watching = false;
 
-export function renderChart(canvas, tab, slots, series) {
-  lastRender = [canvas, tab, slots, series];
+export function renderChart(canvas, tab, slots, series, zone) {
+  lastRender = [canvas, tab, slots, series, zone];
   // The canvas does not follow CSS, so it has to be redrawn when the system theme changes.
   if (!watching) {
     watching = true;
@@ -116,7 +122,11 @@ export function renderChart(canvas, tab, slots, series) {
       border,
       ticks: {
         color: text, font: tickFont, maxRotation: 0, autoSkip: false,
-        callback: (value, i) => (berlinParts(times[i]).hour % 6 === 0 ? String(berlinParts(times[i]).hour).padStart(2, '0') : null),
+        callback: (value, i) => {
+          const { hour, minute } = zonedParts(times[i], zone);
+          if (hour % 6 !== 0) return null;
+          return minute ? `${two(hour)}:${two(minute)}` : two(hour);
+        },
       },
     },
     y: {
@@ -134,7 +144,7 @@ export function renderChart(canvas, tab, slots, series) {
   }
   chart = new window.Chart(canvas, {
     data: {
-      labels: times.map((time) => `${t().weekday(time)} ${hourLabel(time)}`),
+      labels: times.map((time) => `${t().weekday(time, zone)} ${hourLabel(time, zone)}`),
       datasets: series.map((s) => ({
         type: s.type ?? 'line',
         label: `${s.label} (${s.unit})`,
@@ -168,7 +178,7 @@ export function renderChart(canvas, tab, slots, series) {
         },
         backdrop: { color: css('--surface') },
         guides: {
-          times, weekday: t().weekday, zero: tab === 'temp', thresholds: tab === 'wind',
+          times, zone, weekday: t().weekday, zero: tab === 'temp', thresholds: tab === 'wind',
           colors: {
             text, day: css('--chart-day'), zero: css('--chart-zero'), yellow: css('--chart-yellow'), red: css('--chart-red'),
           },
@@ -191,7 +201,7 @@ function summary(slots, series) {
   return t().chartSummary(slots.length, parts.join('. '));
 }
 
-export function renderTable(table, slots, series) {
+export function renderTable(table, slots, series, zone) {
   const cell = (tag, text) => {
     const el = document.createElement(tag);
     el.textContent = text;
@@ -201,7 +211,7 @@ export function renderTable(table, slots, series) {
   head.append(cell('th', t().timeColumn), ...series.map((s) => cell('th', `${s.label} (${s.unit})`)));
   const rows = slots.map((slot, i) => {
     const tr = document.createElement('tr');
-    tr.append(cell('td', `${t().weekday(slot.time)} ${hourLabel(slot.time)}`), ...series.map((s) => cell('td', fmt(s.data[i], s.digits))));
+    tr.append(cell('td', `${t().weekday(slot.time, zone)} ${hourLabel(slot.time, zone)}`), ...series.map((s) => cell('td', fmt(s.data[i], s.digits))));
     return tr;
   });
   table.replaceChildren(head, ...rows);

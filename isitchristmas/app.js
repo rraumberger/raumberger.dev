@@ -1,4 +1,4 @@
-import { moodName, parseDate, pickLanguage, sceneName, verdict } from './christmas.js';
+import { TEXTS, moodName, parseDate, pickLanguage, sceneName, verdict } from './christmas.js';
 
 // What falls or drifts in a scene: [kind, how many, seconds per crossing if not the kind's usual].
 const PARTICLES = {
@@ -62,6 +62,8 @@ function render() {
   show('answer', answer);
   show('line', line);
   show('countdown', countdown);
+  show('donate', TEXTS[language].donate);
+  show('impressum', TEXTS[language].impressum);
   particles.replaceChildren(...makeParticles(PARTICLES[scene]));
 }
 

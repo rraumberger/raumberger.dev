@@ -20,7 +20,7 @@ const inLanguage = (language, run) => {
 // Every German word of the German texts that is not also English. None may show up in English output.
 const SAME_IN_BOTH = new Set(['bergwetter', 'webcams', 'webcam', 'wind', 'panorama', 'n', 'o', 's', 'w', 'km', 'h', 'm', 'mm', 'cm', 'c', 'cc',
   'by', 'opencctv', 'org', 'openstreetmap', 'open', 'meteo', 'ip', 'gps', 'storm', 'in', 'de', 'https', 'creativecommons', 'licenses',
-  'deed', 'x', 'no', 'sw', 'nw', 'offline', 'minute', 'tab', 'browser', 'example']);
+  'deed', 'x', 'no', 'sw', 'nw', 'offline', 'minute', 'tab', 'browser', 'example', 'ko', 'fi', 'gmt', 'utc', 'so']);
 const words = (text) => text.toLowerCase().match(/\p{L}+/gu) ?? [];
 
 // Sample arguments for every text that is a function.
@@ -30,10 +30,12 @@ const SAMPLES = {
   coordinates: [['47,4', '11']],
   valleyLevel: [[810]],
   heightValue: [[1500]],
-  weekday: [[NOW]],
+  weekday: [[NOW, 'Europe/Berlin']],
   day: [[new Date(NOW)]],
-  hourLabel: [['14']],
-  when: [[NOW, true], [NOW, false]],
+  hourLabel: [['14'], ['14', '45']],
+  when: [[NOW, true, 'Europe/Berlin'], [NOW, false, 'Europe/Berlin']],
+  localTimes: [['UTC+5:45']],
+  zoneUnknown: [['UTC+0']],
   asOf: [[NOW, true], [NOW, false]],
   age: [[0], [60000], [300000], [3600000], [7200000], [72 * 3600000]],
   expired: [['X']],
@@ -171,7 +173,7 @@ const slots = (edit = () => {}) => Array.from({ length: 48 }, (_, hour) => {
 });
 const within = ([from, to], values) => (slot, hour) => { if (hour >= from && hour < to) Object.assign(slot, values); };
 const all = (...edits) => (slot, hour) => edits.forEach((e) => e(slot, hour));
-const text = (edit, free) => L.daySummary(slots(edit), DATE, BEFORE, free);
+const text = (edit, free) => L.daySummary(slots(edit), DATE, BEFORE, 'Europe/Berlin', free);
 const everywhere = (values) => text((slot) => Object.assign(slot, values));
 
 test('every condition', () => {
@@ -281,9 +283,11 @@ test('English formats: 24-hour times, dates with the month as a word', () => {
   const ms = Date.parse('2026-12-31T00:05:00+01:00');
   assert.equal(t().hourLabel('00'), '00:00');
   assert.equal(t().day(new Date('2026-12-31T12:00:00Z')), 'Thu 31 Dec');
-  assert.match(t().asOf(ms, false), /^As of 31 Dec(,| at) 00:05$/);
-  assert.equal(t().when(ms, true), 'today at 00:05');
-  assert.equal(t().when(ms, false), 'Thu at 00:05');
+  assert.match(t().asOf(ms, false), /^As of 30 Dec(,| at) 18:05$/);
+  assert.equal(t().asOf(ms, true), 'As of 18:05');
+  assert.equal(t().when(ms, true, 'Europe/Berlin'), 'today at 00:05');
+  assert.equal(t().when(ms, false, 'Europe/Berlin'), 'Thu at 00:05');
+  assert.equal(t().when(ms, false, 'Asia/Kathmandu'), 'Thu at 04:50');
 });
 
 test('no German words or umlauts in English output', () => {

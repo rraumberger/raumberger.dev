@@ -13,6 +13,12 @@ menu-settings:
       url: '/'
     - title: 'About'
       url: '/about/'
+    - title: 'Projects'
+      submenu:
+        - title: 'Bergwetter'
+          url: '/bergwetter/'
+        - title: 'Is it Christmas?'
+          url: '/isitchristmas/'
     - title: 'Contact Me'
       url: '/contact/'
 
@@ -46,12 +52,6 @@ social:
 
 # Example of adding a new link to the footer - {icon: "fa-brands fa-mastodon", name: "Mastodon", link: "https://mastodon.social/"}
 # Other icons can be found at https://fontawesome.com/icons
-
-
-#-------------------------------
-# Comment Section (Disqus)
-disqus-identifier: raumberger-dev
-
 
 
 #-------------------------------

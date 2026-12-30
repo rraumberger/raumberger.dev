@@ -443,18 +443,3 @@
     }
   }
 }
-
-/* Disqus Comments */
-.disqus-inner {
-  border-radius: 16px;
-  background: $blue-dark;
-}
-
-.post-comments {
-  max-width: 824px;
-  padding: 64px 32px;
-  margin: 0 auto;
-  @media (max-width: $mobile) {
-    padding: 48px 32px;
-  }
-}

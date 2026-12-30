@@ -1,12 +1,18 @@
-import { ZONE, t } from './i18n.js';
+import { t } from './i18n.js';
 
-export { ZONE };
 export const YELLOW_KMH = 50;
 export const RED_KMH = 75;
 export const PRESSURE_LEVELS = [925, 900, 850, 800, 700, 600, 500];
+// Summits above 5,000 m are higher than or close to 500 hPa (about 5,700 m).
+export const HIGH_LEVELS = [400, 300];
+export const HIGH_SUMMIT_M = 5000;
+// How far above the highest level its wind still stands for a height. Beyond that there is no value.
+const ABOVE_TOP_M = 300;
+export const SEARCH_LIMIT = 8;
+// The box of webcams.json and of the mountains that rank first in the search.
 export const ALPS = { latMin: 43.5, latMax: 48.8, lonMin: 4.5, lonMax: 17 };
 export const START_MOUNTAIN = {
-  name: 'Zugspitze', region: 'Bayern, Deutschland', lat: 47.4212, lon: 10.9852, elevation: 2962, kind: 'peak',
+  name: 'Zugspitze', region: 'Bayern, Deutschland', lat: 47.4212, lon: 10.9852, elevation: 2962, kind: 'peak', zone: 'Europe/Berlin',
 };
 
 const THUNDER = [95, 96, 99];
@@ -16,20 +22,88 @@ const FIXED_LEVELS = [1500, 2000, 3000];
 const MOUNTAIN_CODES = ['MT', 'PK', 'PKS', 'MTS'];
 const ALPINE_CODES = ['PASS', 'GAP', 'HUT', 'RDGE', 'GLCR', 'SADL'];
 const ALIASES = { ortler: { query: 'Ortles', from: 'Ortles', to: 'Ortler' } };
+// Queries which mean the mountain, although a large city has the same name (Fuji, Japan).
+const MOUNTAIN_FIRST = ['fuji'];
+// Before a name, these words don't count: "Mount Everest" is an exact name for "Everest".
+const MOUNTAIN_WORDS = /^(mount|mt\.?|monte|mont|pico( de| del)?|pic( de)?|volcan|volcano|cerro|gunung|gora)\s+/;
+const CITY_POPULATION = 100000;
+const ALPINE_POPULATION = 500;
+// Mountains of one name closer than this are the same one.
+const SAME_MOUNTAIN_KM = 5;
+// Without a mountain of the name at least this high, "Mount <query>" is asked for as well.
+const LOW_NAMESAKE_M = 2000;
+const MIN_ELEVATION = -450;
+const MAX_ELEVATION = 8900;
 
-const berlin = new Intl.DateTimeFormat('en-GB', {
-  timeZone: ZONE, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
-});
+const zoneFormats = new Map();
 
-export function berlinParts(ms) {
-  const p = Object.fromEntries(berlin.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+// Throws for a zone name the browser does not know, and for none: Intl would silently take the device's.
+function zoneFormat(zone) {
+  let format = zoneFormats.get(zone);
+  if (!format) {
+    if (typeof zone !== 'string' || !zone) throw new RangeError(`not a time zone: ${zone}`);
+    format = new Intl.DateTimeFormat('en-GB', {
+      timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    });
+    zoneFormats.set(zone, format);
+  }
+  return format;
+}
+
+export function knownZone(zone) {
+  try {
+    zoneFormat(zone);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The zone to ask the API for: the place's own, GMT if the browser cannot show it, else the API's choice. */
+export function requestZone(mountain) {
+  if (!mountain.zone) return 'auto';
+  return knownZone(mountain.zone) ? mountain.zone : 'GMT';
+}
+
+/** The zone a response is shown in: the one it was requested for, which the API names in it. */
+export function dataZone(response) {
+  return knownZone(response?.timezone) ? response.timezone : 'GMT';
+}
+
+export function zonedParts(ms, zone) {
+  const p = Object.fromEntries(zoneFormat(zone).formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
   return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour), minute: Number(p.minute) };
 }
 
-// Open-Meteo applies one UTC offset (the one valid at request time) to the whole series,
-// so the strings are only Berlin wall clock time on one side of a DST change.
+/** Minutes east of UTC in `zone` at the instant `ms`. */
+export function offsetMinutes(ms, zone) {
+  const { date, hour, minute } = zonedParts(ms, zone);
+  const local = Date.parse(`${date}T00:00:00Z`) + (hour * 60 + minute) * 60000;
+  return Math.round((local - Math.floor(ms / 60000) * 60000) / 60000);
+}
+
+export function offsetLabel(minutes) {
+  const abs = Math.abs(minutes);
+  const rest = abs % 60 ? `:${String(abs % 60).padStart(2, '0')}` : '';
+  return `UTC${minutes < 0 ? '-' : '+'}${Math.floor(abs / 60)}${rest}`;
+}
+
+/**
+ * What to say about the clock the times are shown in, or ''.
+ * requested: the place's zone if known; deviceOffset: minutes east of UTC.
+ */
+export function zoneNote(zone, requested, now, deviceOffset) {
+  const offset = offsetMinutes(now, zone);
+  if (requested && !knownZone(requested)) return t().zoneUnknown(offsetLabel(offset));
+  return offset === deviceOffset ? '' : t().localTimes(offsetLabel(offset));
+}
+
+// Open-Meteo applies one UTC offset (the one valid at request time) to the whole series, so the
+// strings are only wall clock time on one side of a DST change. For offsets with a fraction of an
+// hour they are not wall clock time at all: the series is shifted by the offset truncated to whole
+// hours (measured for +5:30, +5:45, +10:30, +13:45, -3:30 and -9:30), so 00:00 in Kathmandu is 00:45 there.
 export function epochMs(time, offsetSeconds) {
-  return Date.parse(`${time}:00Z`) - offsetSeconds * 1000;
+  return Date.parse(`${time}:00Z`) - Math.trunc(offsetSeconds / 3600) * 3600000;
 }
 
 export function currentIndex(response, now = Date.now()) {
@@ -102,11 +176,15 @@ export function freeWindAt(wind, height, ms) {
   const i = currentIndex(wind, ms);
   if (i < 0) return null;
   const h = wind.hourly;
-  return interpolateWind(PRESSURE_LEVELS.map((p) => ({
+  // Data saved without the high levels, or with gaps, simply has fewer of them.
+  const levels = [...PRESSURE_LEVELS, ...HIGH_LEVELS].map((p) => ({
     height: h[`geopotential_height_${p}hPa`]?.[i],
     speed: h[`wind_speed_${p}hPa`]?.[i],
     direction: h[`wind_direction_${p}hPa`]?.[i],
-  })), height);
+  })).filter((l) => [l.height, l.speed, l.direction].every((v) => typeof v === 'number'));
+  // Wind from far below would understate a high summit, so it is missing rather than wrong.
+  if (height > Math.max(...levels.map((l) => l.height)) + ABOVE_TOP_M) return null;
+  return interpolateWind(levels, height);
 }
 
 export function freeWindApplies(height, valley) {
@@ -323,7 +401,8 @@ export function ringPoints(lat, lon) {
 }
 
 export function valleyHeight(elevations) {
-  const valid = elevations.filter((e) => Number.isFinite(e) && e > -100);
+  // Land lies down to about -430 m; -9999 stands for unknown.
+  const valid = elevations.filter((e) => Number.isFinite(e) && e > -500);
   return valid.length ? Math.round(Math.min(...valid) / 10) * 10 : null;
 }
 
@@ -338,27 +417,166 @@ function featureRank(code = '') {
   return code.startsWith('PPL') ? 2 : null;
 }
 
-export function rankResults(results = [], limit = 5) {
-  const seen = new Set();
-  return results
-    .filter((r) => Number.isFinite(r.elevation) && r.elevation > -100 && r.elevation < 4900)
-    .filter((r) => r.latitude >= ALPS.latMin && r.latitude <= ALPS.latMax && r.longitude >= ALPS.lonMin && r.longitude <= ALPS.lonMax)
-    .map((r) => ({ r, rank: featureRank(r.feature_code) }))
-    .filter((x) => x.rank !== null)
-    .sort((a, b) => a.rank - b.rank)
-    .map(({ r, rank }) => ({
-      name: Object.values(ALIASES).find((a) => a.from === r.name && rank === 0)?.to ?? r.name,
-      region: [r.admin1, r.country].filter(Boolean).join(', '),
+const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ß/g, 'ss').trim();
+
+export function inAlps({ lat, lon }) {
+  return lat >= ALPS.latMin && lat <= ALPS.latMax && lon >= ALPS.lonMin && lon <= ALPS.lonMax;
+}
+
+// Some results have no country name, only its code.
+function countryName({ country, country_code: code }) {
+  if (country || !code) return country;
+  try {
+    return new Intl.DisplayNames([t().locale], { type: 'region' }).of(code);
+  } catch {
+    return code;
+  }
+}
+
+const nameKey = (text) => plain(text).replace(/[^\p{L}\p{N}]/gu, '');
+const withoutMountainWord = (text) => nameKey(plain(text).replace(MOUNTAIN_WORDS, ''));
+
+/** The entries of volcanoes.json; anything malformed is skipped. */
+export function parseVolcanoes(file) {
+  if (!Array.isArray(file?.volcanoes)) throw new Error('unexpected volcano file');
+  return file.volcanoes
+    .filter(Array.isArray)
+    .map(([name, de, en, other, country, lat, lon, elevation, zone]) => {
+      const names = [name, de, en, ...(Array.isArray(other) ? other : [])].filter((n) => typeof n === 'string' && n);
+      return {
+        name, de, en, names, country, lat, lon, elevation, zone,
+        keys: names.map(nameKey), shortKeys: names.map(withoutMountainWord),
+      };
+    })
+    .filter((v) => typeof v.name === 'string' && v.name && [v.lat, v.lon, v.elevation].every(Number.isFinite));
+}
+
+function searchTerms(query) {
+  return [...new Set([query, searchTerm(query)].map(nameKey).filter(Boolean))];
+}
+
+const usable = (r) => Number.isFinite(r.elevation) && r.elevation >= MIN_ELEVATION && r.elevation <= MAX_ELEVATION;
+
+function geocoded(r, rank) {
+  const name = Object.values(ALIASES).find((a) => a.from === r.name && rank === 0)?.to ?? r.name;
+  return {
+    rank,
+    population: r.population ?? 0,
+    keys: [r.name, name].map(nameKey),
+    shortKeys: [r.name, name].map(withoutMountainWord),
+    mountain: {
+      name,
+      region: [r.admin1, countryName(r)].filter(Boolean).join(', '),
       lat: r.latitude,
       lon: r.longitude,
       elevation: Math.round(r.elevation),
       kind: rank === 2 ? 'place' : 'peak',
-    }))
-    .filter((m) => {
-      const key = `${m.name}|${m.lat.toFixed(2)}|${m.lon.toFixed(2)}`;
-      return !seen.has(key) && seen.add(key);
-    })
-    .slice(0, limit);
+      ...(r.timezone && { zone: r.timezone }),
+    },
+  };
+}
+
+function volcanic(v) {
+  return {
+    rank: 0,
+    volcano: true,
+    keys: v.keys,
+    shortKeys: v.shortKeys,
+    mountain: {
+      name: v[t().lang] || v.name,
+      region: countryName({ country_code: v.country }) ?? '',
+      lat: v.lat,
+      lon: v.lon,
+      elevation: v.elevation,
+      kind: 'peak',
+      ...(v.zone && { zone: v.zone }),
+    },
+  };
+}
+
+// Best first; the second value orders within the first, the third is the height of mountains of one name.
+function order(c, terms) {
+  const { rank, mountain: m } = c;
+  const exact = terms.some((q) => c.keys.includes(q));
+  const named = exact || (rank === 0 && terms.some((q) => c.shortKeys.includes(q)));
+  const alpine = inAlps(m);
+  const height = rank === 0 ? -m.elevation : 0;
+  if (alpine && exact && (rank < 2 || c.population >= ALPINE_POPULATION)) return [1, rank, height];
+  if (rank === 2 && exact && c.population >= CITY_POPULATION) {
+    return [2, terms.some((q) => MOUNTAIN_FIRST.includes(q)) ? 1.5 : 0, 0];
+  }
+  if (named) return [2, rank === 0 ? 1 : 2, height];
+  if (alpine && rank < 2 && terms.some((q) => c.keys.some((k) => k.includes(q)))) return [3, rank, 0];
+  return [4, 0, 0];
+}
+
+function kmApart(a, b) {
+  const rad = Math.PI / 180;
+  const x = (b.lon - a.lon) * rad * Math.cos(((a.lat + b.lat) / 2) * rad);
+  return 6371 * Math.hypot(x, (b.lat - a.lat) * rad);
+}
+
+function sameResult(a, b) {
+  if (a.rank === 0 && b.rank === 0) {
+    return kmApart(a.mountain, b.mountain) <= SAME_MOUNTAIN_KM && a.shortKeys.some((k) => b.shortKeys.includes(k));
+  }
+  return a.mountain.name === b.mountain.name && a.mountain.lat.toFixed(2) === b.mountain.lat.toFixed(2)
+    && a.mountain.lon.toFixed(2) === b.mountain.lon.toFixed(2);
+}
+
+// Where both have a mountain, the list's name and height are shown, with the geocoder's finer region.
+function merge(a, b) {
+  if (!a.volcano === !b.volcano) return a;
+  const [list, found] = a.volcano ? [a, b] : [b, a];
+  return { ...list, mountain: { ...list.mountain, region: found.mountain.region || list.mountain.region } };
+}
+
+/**
+ * Mountains, alpine features and places of a geocoding response and the matching volcanoes, best first:
+ * Alpine results with exactly that name, then exact names elsewhere (large cities, mountains, the rest),
+ * then Alpine mountains and features containing the query, then everything else in the API's order.
+ */
+export function rankResults(results = [], query = '', volcanoes = [], limit = SEARCH_LIMIT) {
+  const terms = searchTerms(query);
+  const candidates = results
+    .filter((r) => usable(r) && featureRank(r.feature_code) !== null)
+    .map((r) => geocoded(r, featureRank(r.feature_code)));
+  // Volcanoes with that name, and from three letters on those containing it.
+  const wanted = (v) => terms.some((q) => v.shortKeys.includes(q) || v.keys.some((k) => (q.length < 3 ? k === q : k.includes(q))));
+  candidates.push(...volcanoes.filter(wanted).map(volcanic));
+  const unique = [];
+  for (const c of candidates
+    .map((x) => ({ ...x, order: order(x, terms) }))
+    // Stable, so the API's order stays within a group.
+    .sort((a, b) => a.order[0] - b.order[0] || a.order[1] - b.order[1] || a.order[2] - b.order[2])) {
+    const i = unique.findIndex((u) => sameResult(u, c));
+    if (i < 0) unique.push(c);
+    else unique[i] = merge(unique[i], c);
+  }
+  return unique.slice(0, limit).map((c) => c.mountain);
+}
+
+/** True for a single word without a mountain of exactly that name, or only much lower ones. */
+export function needsMountQuery(query, results = [], volcanoes = []) {
+  if (!/^\S+$/.test(query.trim())) return false;
+  const terms = searchTerms(query);
+  const high = (elevation, keys) => elevation >= LOW_NAMESAKE_M && terms.some((q) => keys.includes(q));
+  return !results.some((r) => usable(r) && featureRank(r.feature_code) === 0
+      && high(r.elevation, [nameKey(r.name), withoutMountainWord(r.name)]))
+    && !volcanoes.some((v) => high(v.elevation, v.shortKeys) || high(v.elevation, v.keys));
+}
+
+/**
+ * The search results for `query`. `fetch(name)` asks the geocoder, at most twice; the second time for
+ * "Mount <query>", whose failure is ignored.
+ */
+export async function findPlaces(query, { fetch, volcanoes = [], signal }) {
+  const results = await fetch(searchTerm(query));
+  if (!signal?.aborted && needsMountQuery(query, results, volcanoes)) {
+    const more = await fetch(`Mount ${searchTerm(query)}`).catch(() => []);
+    return rankResults([...results, ...more], query, volcanoes);
+  }
+  return rankResults(results, query, volcanoes);
 }
 
 export function mountainId(m) {
@@ -386,7 +604,7 @@ export function weather(code, isDay = true) {
   return { text, icon: icon === 'clear' ? 'night' : 'partlyNight' };
 }
 
-// Parts of a day in Berlin time: morning, afternoon, evening and the night, which runs into the following day.
+// Parts of a day in the place's local time: morning, afternoon, evening and the night, which runs into the following day.
 const DAY_PARTS = [
   [6, 7, 8, 9, 10, 11],
   [12, 13, 14, 15, 16, 17],
@@ -489,20 +707,21 @@ function earlySentence(hours, wind) {
 }
 
 /**
- * Text about the parts of the day `date` (Berlin) that are not over at `now`, preceded by hazards
+ * Text about the parts of the day `date` (in `zone`) that are not over at `now`, preceded by hazards
  * before 6 o'clock, or ''.
  * slots: hourSlots() of the chosen level; freeAt(ms): free-air wind speed there, or null.
  */
-export function daySummary(slots, date, now, freeAt = () => null) {
-  const current = berlinParts(now);
+export function daySummary(slots, date, now, zone, freeAt = () => null) {
+  const current = zonedParts(now, zone);
   const midnight = Date.parse(`${date}T00:00:00Z`);
   const next = new Date(midnight + 86400000).toISOString().slice(0, 10);
   const hours = DAY_PARTS.map(() => []);
   const early = [];
   for (const slot of slots) {
     // Cheap preselection; formatting every hour of the series for every day adds up.
-    if (slot.time < midnight - 3 * 3600000 || slot.time > midnight + 33 * 3600000 || slot.time + 3600000 <= now) continue;
-    const local = berlinParts(slot.time);
+    // Zones reach from UTC-12 to UTC+14, and the night ends 30 hours after the local midnight.
+    if (slot.time < midnight - 15 * 3600000 || slot.time > midnight + 43 * 3600000 || slot.time + 3600000 <= now) continue;
+    const local = zonedParts(slot.time, zone);
     if (local.date === date && local.hour < 6) early.push(slot);
     if (local.date !== (local.hour < 6 ? next : date)) continue;
     hours[DAY_PARTS.findIndex((part) => part.includes(local.hour))].push(slot);
