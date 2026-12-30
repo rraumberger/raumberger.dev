@@ -1,6 +1,6 @@
 import {
-  PRECIPITATION_LABELS, RED_KMH, START_MOUNTAIN, YELLOW_KMH, ZONE, ageText, berlinParts, compass, computeWarnings, currentIndex, freeWindAt,
-  freeWindApplies, hourSlots, levelList, mountainId, nearestLevel, osmUrl, parseWebcams, pickWebcams, precipitationType,
+  PRECIPITATION_LABELS, RED_KMH, START_MOUNTAIN, YELLOW_KMH, ZONE, ageText, berlinParts, compass, computeWarnings, currentIndex, daySummary,
+  freeWindAt, freeWindApplies, hourSlots, levelList, mountainId, nearestLevel, osmUrl, parseWebcams, pickWebcams, precipitationType,
   rankResults, searchTerm, summitLabel, weather, webUrl, webcamDetails, webcamMapUrl, webcamTitle, windSeverity,
 } from './logic.js';
 import { fetchLevels, fetchPlaces, fetchTerrain, fetchWind } from './api.js';
@@ -353,13 +353,22 @@ function renderChartSection(level, start) {
 
 function renderDays(level) {
   const daily = level.data.daily;
-  const today = berlinParts(Date.now()).date;
-  const rows = daily.time.map((date, i) => {
-    if (date < today) return null;
+  const now = Date.now();
+  const today = berlinParts(now).date;
+  const slots = hourSlots(level.data, 0, level.data.hourly.time.length);
+  const freeAt = freeWindApplies(level.height, state.data.valley)
+    ? (ms) => freeWindAt(state.data.wind, level.height, ms)?.speed ?? null
+    : undefined;
+  // The data reaches one day further than the list, for the last night.
+  const first = daily.time.findIndex((date) => date >= today);
+  const dates = first < 0 ? [] : daily.time.slice(first, first + 7);
+  const rows = dates.map((date, k) => {
+    const i = first + k;
     const sky = weather(daily.weather_code[i]);
     const gust = daily.wind_gusts_10m_max[i];
     const severity = windSeverity(gust);
     const rain = (daily.rain_sum[i] ?? 0) + (daily.showers_sum[i] ?? 0);
+    const summary = daySummary(slots, date, now, freeAt);
     return el('li', {}, icon(sky.icon),
       el('div', {},
         el('p', { className: 'day', textContent: date === today ? 'Heute' : dayFmt.format(new Date(`${date}T12:00:00Z`)) }),
@@ -370,9 +379,11 @@ function renderDays(level) {
         el('span', { className: severity ? `windy ${severity}` : '', textContent: `Böen ${num(gust)} km/h${severity ? (severity === 'red' ? ' (Sturm)' : ' (stark)') : ''}` }),
         span(`Schnee ${num(daily.snowfall_sum[i], 1)} cm`),
         span(`Regen ${num(rain, 1)} mm`),
-        span(`Sonne ${num(daily.sunshine_duration[i] / 3600, 1)} h`)));
+        span(`Sonne ${num(daily.sunshine_duration[i] / 3600, 1)} h`)),
+      // Keeps "85 km/h" from being split across lines.
+      summary ? el('p', { className: 'summary', textContent: summary.replace(/ km\/h/g, '\u00a0km\u2060/\u2060h') }) : null);
   });
-  $('days').replaceChildren(...rows.filter(Boolean));
+  $('days').replaceChildren(...rows);
 }
 
 // Loaded once, and only after the weather is on screen. null: not there (yet).

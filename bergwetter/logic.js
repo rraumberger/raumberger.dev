@@ -8,6 +8,8 @@ export const START_MOUNTAIN = {
 };
 
 const THUNDER = [95, 96, 99];
+const FREEZING_RAIN = [56, 57, 66, 67];
+const FOG = [45, 48];
 const FIXED_LEVELS = [1500, 2000, 3000];
 const MOUNTAIN_CODES = ['MT', 'PK', 'PKS', 'MTS'];
 const ALPINE_CODES = ['PASS', 'GAP', 'HUT', 'RDGE', 'GLCR', 'SADL'];
@@ -364,6 +366,169 @@ export function weather(code, isDay = true) {
   const [text, icon] = WEATHER[code] ?? ['Unbekannt', 'cloud'];
   if (isDay || (icon !== 'clear' && icon !== 'partly')) return { text, icon };
   return { text, icon: icon === 'clear' ? 'night' : 'partlyNight' };
+}
+
+// Parts of a day in Berlin time. The night runs into the following day.
+const DAY_PARTS = [
+  { word: 'vormittags', hours: [6, 7, 8, 9, 10, 11] },
+  { word: 'nachmittags', hours: [12, 13, 14, 15, 16, 17] },
+  { word: 'abends', hours: [18, 19, 20, 21] },
+  { word: 'nachts', hours: [22, 23, 0, 1, 2, 3, 4, 5] },
+];
+const SNOW_CM_PER_MM = 0.7;
+
+// Sums of the API's decimals must not miss a threshold by a rounding error.
+const exact = (v) => Math.round(v * 1000) / 1000;
+const total = (values) => exact(values.reduce((a, b) => a + b, 0));
+
+function precipitationText(hours) {
+  const rain = total(hours.map((h) => h.rain));
+  const snow = total(hours.map((h) => h.snow));
+  if (rain < 0.1 && snow < 0.1) return null;
+  const snowWater = snow / SNOW_CM_PER_MM;
+  const mixed = exact(Math.min(rain, snowWater) / (rain + snowWater)) >= 0.2;
+  const wet = hours.filter((h) => h.rain > 0 || h.snow > 0).length;
+  let noun;
+  let amount;
+  let light = 0.5;
+  let heavy = 2;
+  if (mixed) {
+    noun = 'Schneeregen';
+    amount = rain + snowWater;
+  } else if (rain >= snowWater) {
+    noun = 'Regen';
+    amount = rain;
+  } else {
+    noun = 'Schneefall';
+    amount = snow;
+    [light, heavy] = [0.3, 1];
+  }
+  const mean = exact(amount / wet);
+  const strength = mean < light ? 'leichter ' : mean >= heavy ? 'kräftiger ' : '';
+  return `${wet * 3 <= hours.length ? 'zeitweise ' : ''}${strength}${noun}`;
+}
+
+function conditionText(hours) {
+  if (hours.some((h) => THUNDER.includes(h.code))) return 'Gewitter';
+  if (hours.some((h) => FREEZING_RAIN.includes(h.code))) return 'gefrierender Regen';
+  const precipitation = precipitationText(hours);
+  if (precipitation) return precipitation;
+  if (hours.filter((h) => FOG.includes(h.code)).length * 2 >= hours.length) return 'Nebel';
+  const cloud = total(hours.map((h) => h.cloud)) / hours.length;
+  const clear = hours.filter((h) => h.isDay).length * 2 > hours.length ? 'sonnig' : 'klar';
+  if (cloud < 20) return clear;
+  if (cloud < 50) return `meist ${clear}`;
+  return cloud < 80 ? 'wechselnd bewölkt' : 'bedeckt';
+}
+
+/** "vormittags und nachts", "nachmittags bis nachts", "Tag und Nacht"; indices are ascending. */
+function partNames(indices) {
+  if (indices.length === DAY_PARTS.length) return 'Tag und Nacht';
+  const words = indices.map((i) => DAY_PARTS[i].word);
+  if (words.length > 2 && indices.at(-1) - indices[0] === words.length - 1) return `${words[0]} bis ${words.at(-1)}`;
+  return enumerate(words);
+}
+
+const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+function weatherSentence(conditions) {
+  const groups = [];
+  conditions.forEach((text, i) => {
+    if (!text) return;
+    const last = groups.at(-1);
+    if (last?.text === text && last.indices.at(-1) === i - 1) last.indices.push(i);
+    else groups.push({ text, indices: [i] });
+  });
+  if (!groups.length) return '';
+  return `${capitalise(groups.map((g) => `${partNames(g.indices)} ${g.text}`).join(', '))}.`;
+}
+
+// The higher of two {value, source}; a value that is not a number never wins.
+function higher(peak, value, source) {
+  return typeof value === 'number' && !(peak?.value >= value) ? { value, source } : peak;
+}
+
+/** How to word a peak above the yellow threshold, or null. */
+function describeWind(peak) {
+  const severity = peak && windSeverity(peak.value);
+  if (!severity) return null;
+  // Rounded numbers must not look like they are below the threshold.
+  const speed = Math.max(Math.round(peak.value), (severity === 'red' ? RED_KMH : YELLOW_KMH) + 1);
+  return { severity, what: severity === 'red' ? 'stürmisch' : 'starker Wind', detail: `(${peak.source} bis ${speed} km/h)` };
+}
+
+const enumerate = (words) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} und ${words.at(-1)}` : words[0]);
+
+// peaks: per part {value, source} or null.
+function windSentence(peaks) {
+  const indices = (severity) => peaks.flatMap((p, i) => (p && windSeverity(p.value) === severity ? [i] : []));
+  const red = indices('red');
+  const yellow = indices('yellow');
+  const main = red.length ? red : yellow;
+  if (!main.length) return '';
+  const { what, detail } = describeWind(main.map((i) => peaks[i]).reduce((a, b) => higher(a, b.value, b.source)));
+  const names = partNames(main);
+  // "Tag und Nacht stürmisch" reads better than the other way round.
+  const phrase = main.length === DAY_PARTS.length ? `${names} ${what}` : `${what} ${names}`;
+  const rest = red.length && yellow.length ? ', sonst zeitweise starker Wind' : '';
+  return `${capitalise(phrase)} ${detail}${rest}.`;
+}
+
+// The day's badge covers the hours before 6, the parts of the day do not, so hazards there are named first.
+function earlySentence(hours, wind) {
+  const hazards = [];
+  if (hours.some((h) => THUNDER.includes(h.code))) hazards.push('Gewitter');
+  if (hours.some((h) => FREEZING_RAIN.includes(h.code))) hazards.push('gefrierender Regen');
+  if (wind) hazards.push(`${wind.what} ${wind.detail}`);
+  return hazards.length ? `Vor 6 Uhr ${enumerate(hazards)}.` : '';
+}
+
+/**
+ * Text about the parts of the day `date` (Berlin) that are not over at `now`, preceded by hazards
+ * before 6 o'clock, or ''.
+ * slots: hourSlots() of the chosen level; freeAt(ms): free-air wind speed there, or null.
+ */
+export function daySummary(slots, date, now, freeAt = () => null) {
+  const current = berlinParts(now);
+  const midnight = Date.parse(`${date}T00:00:00Z`);
+  const next = new Date(midnight + 86400000).toISOString().slice(0, 10);
+  const hours = DAY_PARTS.map(() => []);
+  const early = [];
+  for (const slot of slots) {
+    // Cheap preselection; formatting every hour of the series for every day adds up.
+    if (slot.time < midnight - 3 * 3600000 || slot.time > midnight + 33 * 3600000 || slot.time + 3600000 <= now) continue;
+    const local = berlinParts(slot.time);
+    if (local.date === date && local.hour < 6) early.push(slot);
+    if (local.date !== (local.hour < 6 ? next : date)) continue;
+    hours[DAY_PARTS.findIndex((p) => p.hours.includes(local.hour))].push(slot);
+  }
+
+  const conditions = [];
+  const peaks = [];
+  let gusts = false;
+  const peakOf = (slots) => slots.reduce((peak, h) => {
+    if (typeof h.gust === 'number') gusts = true;
+    return higher(higher(peak, h.gust, 'Böen'), freeAt(h.time), 'Höhenwind');
+  }, null);
+  DAY_PARTS.forEach((part, i) => {
+    const expected = part.hours.filter((hour) => {
+      const day = hour < 6 ? next : date;
+      return day > current.date || (day === current.date && hour >= current.hour);
+    }).length;
+    if (!expected || hours[i].length * 2 < expected) return;
+    // hourSlots turns missing amounts into 0, so only a known total counts as data.
+    const known = hours[i].filter((h) => [h.code, h.cloud, h.precipitation].every((v) => typeof v === 'number'));
+    if (known.length * 2 >= expected) conditions[i] = conditionText(known);
+    peaks[i] = peakOf(hours[i]);
+  });
+  const parts = Array.from(DAY_PARTS, (_, i) => peaks[i] ?? null);
+  let earlyWind = describeWind(peakOf(early));
+  // Already covered if the parts say "Tag und Nacht" with at least this severity.
+  const allDay = parts.map((p) => p && windSeverity(p.value));
+  if (allDay.every((s) => s && s === allDay[0]) && (allDay[0] === 'red' || earlyWind?.severity === 'yellow')) earlyWind = null;
+  // Without any gusts the picture is too incomplete to say anything about wind.
+  return [earlySentence(early, gusts ? earlyWind : null), weatherSentence(conditions), gusts ? windSentence(parts) : '']
+    .filter(Boolean).join(' ');
 }
 
 export function ageText(ms) {

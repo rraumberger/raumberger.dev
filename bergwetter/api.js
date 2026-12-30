@@ -5,6 +5,8 @@ const ELEVATION = 'https://api.open-meteo.com/v1/elevation';
 const GEOCODING = 'https://geocoding-api.open-meteo.com/v1/search';
 const HOURLY = 'temperature_2m,apparent_temperature,precipitation_probability,precipitation,rain,showers,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,freezing_level_height,is_day';
 const DAILY = 'weather_code,temperature_2m_max,temperature_2m_min,rain_sum,showers_sum,snowfall_sum,wind_gusts_10m_max,sunshine_duration';
+// The list shows 7 days; the night of the last one needs the hours of the day after.
+const FORECAST_DAYS = 8;
 
 export class ApiError extends Error {
   constructor(status) {
@@ -37,7 +39,7 @@ export async function fetchLevels({ lat, lon }, heights, signal) {
     hourly: HOURLY,
     daily: DAILY,
     timezone: ZONE,
-    forecast_days: 7,
+    forecast_days: FORECAST_DAYS,
   }, signal);
   const list = Array.isArray(data) ? data : [data];
   if (list.length !== heights.length || !list.every((d) => d.hourly && d.daily)) throw new Error('unexpected response');
@@ -48,7 +50,7 @@ export async function fetchWind({ lat, lon }, signal) {
   const hourly = PRESSURE_LEVELS
     .flatMap((p) => [`wind_speed_${p}hPa`, `wind_direction_${p}hPa`, `geopotential_height_${p}hPa`])
     .join(',');
-  return getJson(FORECAST, { latitude: lat, longitude: lon, hourly, timezone: ZONE, forecast_days: 7 }, signal);
+  return getJson(FORECAST, { latitude: lat, longitude: lon, hourly, timezone: ZONE, forecast_days: FORECAST_DAYS }, signal);
 }
 
 export async function fetchTerrain({ lat, lon }, signal) {
