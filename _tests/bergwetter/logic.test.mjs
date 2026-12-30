@@ -123,7 +123,7 @@ test('warning thresholds are strictly above 50 and 75', () => {
 
 test('warning uses the larger of gusts and free wind and names source and time', () => {
   const w = L.computeWarnings([hour(40, 55, 1), hour(60, 80, 2), hour(70, null, 3)], []).wind;
-  assert.deepEqual(w, { severity: 'red', value: 80, source: 'Höhenwind', time: 2 });
+  assert.deepEqual(w, { severity: 'red', value: 80, source: 'free', time: 2 });
 });
 
 test('thunderstorm codes in any loaded level', () => {
@@ -148,10 +148,10 @@ test('level list: 50 m margin, no valley, Zugspitze', () => {
   assert.deepEqual(heights(L.levelList(2962, null)), [1500, 2000, 'summit:2962']);
 });
 test('level list for towns and GPS positions also offers greater heights', () => {
-  assert.deepEqual(heights(L.levelList(720, 690, 'Standort')), ['summit:720', 1500, 2000, 3000]);
-  assert.deepEqual(heights(L.levelList(708, 650, 'Ort')), ['valley:650', 'summit:708', 1500, 2000, 3000]);
-  assert.deepEqual(heights(L.levelList(1480, 700, 'Standort')), ['valley:700', 'summit:1480', 2000, 3000]);
-  assert.deepEqual(heights(L.levelList(3100, 1400, 'Standort')), ['valley:1400', 1500, 2000, 3000, 'summit:3100']);
+  assert.deepEqual(heights(L.levelList(720, 690, 'gps')), ['summit:720', 1500, 2000, 3000]);
+  assert.deepEqual(heights(L.levelList(708, 650, 'place')), ['valley:650', 'summit:708', 1500, 2000, 3000]);
+  assert.deepEqual(heights(L.levelList(1480, 700, 'gps')), ['valley:700', 'summit:1480', 2000, 3000]);
+  assert.deepEqual(heights(L.levelList(3100, 1400, 'gps')), ['valley:1400', 1500, 2000, 3000, 'summit:3100']);
 });
 
 test('valley estimate', () => {

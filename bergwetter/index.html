@@ -8,37 +8,45 @@
   <meta name="robots" content="noindex">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#0f2238">
-  <title>Bergwetter – Wetter für Gipfel und Touren in den Alpen</title>
-  <meta name="description" content="Bergwetter für die Alpen: Temperatur, Höhenwind, Nullgradgrenze und Warnungen für Wanderungen, Skitouren und Klettern.">
+  <title data-i18n="title">Bergwetter – Wetter für Gipfel und Touren in den Alpen</title>
+  <meta name="description" data-i18n-content="description" content="Bergwetter für die Alpen: Temperatur, Höhenwind, Nullgradgrenze und Warnungen für Wanderungen, Skitouren und Klettern.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="lib/bootstrap.min.css">
   <link rel="stylesheet" href="style.css">
+  <script type="module" src="lang.js"></script>
   <script src="lib/chart.umd.min.js" defer></script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <header class="top">
     <div class="wrap">
-      <h1><img src="icon.svg" alt="" width="36" height="36"> Bergwetter</h1>
+      <div class="title-row">
+        <h1><img src="icon.svg" alt="" width="36" height="36"> Bergwetter</h1>
+        <nav class="languages" aria-label="Sprache" data-i18n-aria-label="languageNav">
+          <a href="?lang=de" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">DE</a>
+          <a href="?lang=en" hreflang="en" lang="en" data-lang="en" aria-label="English">EN</a>
+        </nav>
+      </div>
 
       <div class="search">
-        <label for="q" class="visually-hidden">Berg oder Ort in den Alpen suchen</label>
+        <label for="q" class="visually-hidden" data-i18n="searchLabel">Berg oder Ort in den Alpen suchen</label>
         <div class="search-row">
-          <input id="q" class="form-control" type="search" placeholder="Berg oder Ort suchen …" autocomplete="off" spellcheck="false"
+          <input id="q" class="form-control" type="search" placeholder="Berg oder Ort suchen …" data-i18n-placeholder="searchPlaceholder" autocomplete="off" spellcheck="false"
                  role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results">
-          <button id="gps" type="button" class="btn-top" aria-label="Meinen Standort verwenden" title="Meinen Standort verwenden"></button>
+          <button id="gps" type="button" class="btn-top" aria-label="Meinen Standort verwenden" data-i18n-aria-label="useLocation" title="Meinen Standort verwenden" data-i18n-title="useLocation"></button>
         </div>
-        <ul id="results" role="listbox" aria-label="Suchergebnisse" hidden></ul>
+        <ul id="results" role="listbox" aria-label="Suchergebnisse" data-i18n-aria-label="searchResults" hidden></ul>
         <p id="search-status" class="search-status" role="status"></p>
       </div>
 
-      <ul id="favorites" class="chips" aria-label="Favoriten"></ul>
+      <ul id="favorites" class="chips" aria-label="Favoriten" data-i18n-aria-label="favorites"></ul>
     </div>
   </header>
 
-  <noscript><p class="wrap notice">Für Bergwetter muss JavaScript aktiviert sein.</p></noscript>
+  <noscript><p class="wrap notice">Für Bergwetter muss JavaScript aktiviert sein.
+    <span lang="en">Bergwetter needs JavaScript to be enabled.</span></p></noscript>
 
   <main class="wrap">
     <div class="place">
@@ -52,15 +60,15 @@
 
     <div id="notice" class="notice" role="status" hidden>
       <span id="notice-text"></span>
-      <button id="retry" type="button" class="btn-plain">Erneut laden</button>
+      <button id="retry" type="button" class="btn-plain" data-i18n="retry">Erneut laden</button>
     </div>
 
     <div id="content" hidden>
       <section class="levels" aria-labelledby="levels-title">
-        <h3 id="levels-title">Höhenstufe</h3>
+        <h3 id="levels-title" data-i18n="altitude">Höhenstufe</h3>
         <div id="level-buttons" class="level-buttons" role="group" aria-labelledby="levels-title"></div>
         <div id="slider-box">
-          <label for="slider">Freie Höhe: <output id="slider-value" for="slider"></output></label>
+          <label for="slider"><span data-i18n="customHeight">Freie Höhe:</span> <output id="slider-value" for="slider"></output></label>
           <input id="slider" type="range" class="form-range" step="50">
         </div>
         <p id="level-status" class="level-status" role="status"></p>
@@ -70,8 +78,8 @@
         <div class="col-a">
           <section aria-labelledby="warn-title">
             <div class="head-row">
-              <h3 id="warn-title">Warnungen</h3>
-              <div class="segmented" role="group" aria-label="Zeitraum für Warnungen">
+              <h3 id="warn-title" data-i18n="warnings">Warnungen</h3>
+              <div class="segmented" role="group" aria-label="Zeitraum für Warnungen" data-i18n-aria-label="warningPeriod">
                 <button type="button" data-window="12" aria-pressed="true">12 h</button>
                 <button type="button" data-window="24" aria-pressed="false">24 h</button>
                 <button type="button" data-window="48" aria-pressed="false">48 h</button>
@@ -81,41 +89,41 @@
           </section>
 
           <section class="current" aria-labelledby="current-title">
-            <h3 id="current-title">Aktuell</h3>
+            <h3 id="current-title" data-i18n="current">Aktuell</h3>
             <div id="current"></div>
           </section>
         </div>
 
         <div class="col-b">
           <section class="card-box" aria-labelledby="chart-title">
-            <h3 id="chart-title">Nächste 48 Stunden</h3>
-            <div class="tabs" role="tablist" aria-label="Diagramm wählen">
-              <button type="button" role="tab" id="tab-temp" data-tab="temp" aria-controls="chart-panel" aria-selected="true">Temperatur</button>
-              <button type="button" role="tab" id="tab-precip" data-tab="precip" aria-controls="chart-panel" aria-selected="false" tabindex="-1">Niederschlag</button>
-              <button type="button" role="tab" id="tab-wind" data-tab="wind" aria-controls="chart-panel" aria-selected="false" tabindex="-1">Wind</button>
+            <h3 id="chart-title" data-i18n="next48">Nächste 48 Stunden</h3>
+            <div class="tabs" role="tablist" aria-label="Diagramm wählen" data-i18n-aria-label="chooseChart">
+              <button type="button" role="tab" id="tab-temp" data-tab="temp" aria-controls="chart-panel" aria-selected="true" data-i18n="tabTemp">Temperatur</button>
+              <button type="button" role="tab" id="tab-precip" data-tab="precip" aria-controls="chart-panel" aria-selected="false" tabindex="-1" data-i18n="tabPrecip">Niederschlag</button>
+              <button type="button" role="tab" id="tab-wind" data-tab="wind" aria-controls="chart-panel" aria-selected="false" tabindex="-1" data-i18n="tabWind">Wind</button>
             </div>
             <div id="chart-panel" role="tabpanel" aria-labelledby="tab-temp">
               <ul id="legend" class="legend"></ul>
               <div class="chart-box"><canvas id="chart" role="img"></canvas></div>
               <details id="table-box">
-                <summary>Werte als Tabelle</summary>
-                <div class="table-scroll" tabindex="0" role="region" aria-label="Stundenwerte"><table id="table" class="table table-sm"></table></div>
+                <summary data-i18n="asTable">Werte als Tabelle</summary>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Stundenwerte" data-i18n-aria-label="hourlyValues"><table id="table" class="table table-sm"></table></div>
               </details>
             </div>
           </section>
 
           <section class="card-box" aria-labelledby="days-title">
-            <h3 id="days-title">7 Tage</h3>
-            <p class="days-note">Texte automatisch aus den Modelldaten erzeugt. Nacht: 22 bis 6 Uhr.</p>
+            <h3 id="days-title" data-i18n="sevenDays">7 Tage</h3>
+            <p class="days-note" data-i18n="daysNote">Texte automatisch aus den Modelldaten erzeugt. Nacht: 22 bis 6 Uhr.</p>
             <ul id="days" class="days"></ul>
           </section>
 
           <section class="card-box" aria-labelledby="cams-title">
-            <h3 id="cams-title">Webcams</h3>
-            <p id="cams-none" class="cams-none" hidden>Keine Webcam im Umkreis von 15 km bekannt.</p>
+            <h3 id="cams-title" data-i18n="webcams">Webcams</h3>
+            <p id="cams-none" class="cams-none" data-i18n="noWebcams" hidden>Keine Webcam im Umkreis von 15 km bekannt.</p>
             <ul id="cams" class="cams"></ul>
             <ul class="cams"><li id="cams-map"></li><li id="cams-osm"></li></ul>
-            <p id="cams-note" class="cams-note" hidden>Meist regelmäßig aktualisierte Bilder. Ob eine Kamera erreichbar ist, hängt vom Betreiber ab.</p>
+            <p id="cams-note" class="cams-note" data-i18n="webcamsNote" hidden>Meist regelmäßig aktualisierte Bilder. Ob eine Kamera erreichbar ist, hängt vom Betreiber ab.</p>
           </section>
         </div>
       </div>
@@ -123,16 +131,16 @@
   </main>
 
   <footer class="wrap">
-    <p><strong>Kein Ersatz für den amtlichen Bergwetterbericht und den Lawinenlagebericht.</strong>
-      Alle Werte sind Modellprognosen und können vor Ort deutlich abweichen.</p>
+    <p><strong data-i18n="disclaimerStrong">Kein Ersatz für den amtlichen Bergwetterbericht und den Lawinenlagebericht.</strong>
+      <span data-i18n="disclaimer">Alle Werte sind Modellprognosen und können vor Ort deutlich abweichen.</span></p>
     <p><a href="https://open-meteo.com/" rel="noopener">Weather data by Open-Meteo.com</a>,
-      Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="noopener">CC BY 4.0</a>.
-      Ortsnamen: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a>.
-      Webcam-Standorte: <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap-Mitwirkende</a> (ODbL).</p>
-    <p><strong>Datenschutz:</strong> Für die Abfragen werden deine IP-Adresse, deine Suchbegriffe und die abgefragten Koordinaten
-      (auch die deines GPS-Standorts) an Open-Meteo übertragen. Favoriten und zuletzt geladene Daten bleiben auf deinem Gerät.
+      <span data-i18n="license">Lizenz</span> <a href="https://creativecommons.org/licenses/by/4.0/deed.de" data-i18n-href="licenseUrl" rel="noopener">CC BY 4.0</a>.
+      <span data-i18n="placeNames">Ortsnamen:</span> <a href="https://www.geonames.org/" rel="noopener">GeoNames</a>.
+      <span data-i18n="webcamLocations">Webcam-Standorte:</span> <a href="https://www.openstreetmap.org/copyright" data-i18n="osmCredit" rel="noopener">© OpenStreetMap-Mitwirkende</a> (ODbL).</p>
+    <p><strong data-i18n="privacyTitle">Datenschutz:</strong> <span data-i18n="privacy">Für die Abfragen werden deine IP-Adresse, deine Suchbegriffe und die abgefragten Koordinaten
+      (auch die deines GPS-Standorts) an Open-Meteo übertragen. Favoriten, die gewählte Sprache und zuletzt geladene Daten bleiben auf deinem Gerät.
       Webcams und Karten liegen auf externen Seiten, die du beim Öffnen besuchst. Die Kartenlinks übergeben dabei die Koordinaten
-      des gewählten Orts (auch die deines GPS-Standorts) an opencctv.org oder openstreetmap.org.</p>
+      des gewählten Orts (auch die deines GPS-Standorts) an opencctv.org oder openstreetmap.org.</span></p>
   </footer>
 </body>
 </html>

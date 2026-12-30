@@ -1,8 +1,8 @@
-import { RED_KMH, YELLOW_KMH, ZONE, berlinParts, freeWindAt } from './logic.js';
+import { t } from './i18n.js';
+import { RED_KMH, YELLOW_KMH, berlinParts, freeWindAt } from './logic.js';
 
-const weekday = new Intl.DateTimeFormat('de-DE', { timeZone: ZONE, weekday: 'short' });
-const hourLabel = (ms) => `${String(berlinParts(ms).hour).padStart(2, '0')} Uhr`;
-const fmt = (v, digits = 0) => (typeof v === 'number' ? v.toLocaleString('de-DE', { maximumFractionDigits: digits }) : '–');
+const hourLabel = (ms) => t().hourLabel(String(berlinParts(ms).hour).padStart(2, '0'));
+const fmt = (v, digits = 0) => (typeof v === 'number' ? v.toLocaleString(t().locale, { maximumFractionDigits: digits }) : '–');
 
 // Names of custom properties in style.css, which differ between the light and dark theme.
 const COLORS = {
@@ -11,22 +11,22 @@ const COLORS = {
 
 export function chartSeries(tab, slots, wind, height) {
   if (tab === 'temp') {
-    return [{ label: 'Temperatur', unit: '°C', color: COLORS.temp, data: slots.map((s) => s.temp), digits: 1 }];
+    return [{ label: t().temperature, unit: '°C', color: COLORS.temp, data: slots.map((s) => s.temp), digits: 1 }];
   }
   if (tab === 'precip') {
     // Water equivalent in mm for both, so that the stacked bars share one unit.
     const liquid = slots.map((s) => s.rain);
     return [
-      { label: 'Regen', unit: 'mm', color: COLORS.rain, data: liquid, type: 'bar', digits: 1 },
-      { label: 'Schnee (Wasserwert)', unit: 'mm', color: COLORS.snow, type: 'bar', digits: 1,
+      { label: t().rain, unit: 'mm', color: COLORS.rain, data: liquid, type: 'bar', digits: 1 },
+      { label: t().snowWater, unit: 'mm', color: COLORS.snow, type: 'bar', digits: 1,
         data: slots.map((s) => (s.snow > 0 ? Math.max(0, (s.precipitation ?? 0) - s.rain) : 0)) },
-      { label: 'Wahrscheinlichkeit', unit: '%', color: COLORS.prob, data: slots.map((s) => s.probability), axis: 'percent', dashed: true },
+      { label: t().probability, unit: '%', color: COLORS.prob, data: slots.map((s) => s.probability), axis: 'percent', dashed: true },
     ];
   }
-  const series = [{ label: 'Böen', unit: 'km/h', color: COLORS.gust, data: slots.map((s) => s.gust) }];
+  const series = [{ label: t().gusts, unit: 'km/h', color: COLORS.gust, data: slots.map((s) => s.gust) }];
   if (height != null) {
     const free = slots.map((s) => freeWindAt(wind, height, s.time)?.speed ?? null);
-    if (free.some((v) => v !== null)) series.push({ label: 'Höhenwind', unit: 'km/h', color: COLORS.free, data: free, dashed: true });
+    if (free.some((v) => v !== null)) series.push({ label: t().freeWind, unit: 'km/h', color: COLORS.free, data: free, dashed: true });
   }
   return series;
 }
@@ -34,7 +34,7 @@ export function chartSeries(tab, slots, wind, height) {
 export function renderLegend(list, tab, series) {
   const items = series.map((s) => ({ text: `${s.label} (${s.unit})`, color: s.color, shape: s.type === 'bar' ? 'box' : s.dashed ? 'dashed' : '' }));
   if (tab === 'wind') {
-    items.push({ text: `Grenze ${YELLOW_KMH}`, color: '--chart-yellow', shape: 'dashed' }, { text: `Sturm ${RED_KMH}`, color: '--chart-red', shape: 'dashed' });
+    items.push({ text: t().limitLine(YELLOW_KMH), color: '--chart-yellow', shape: 'dashed' }, { text: t().stormLine(RED_KMH), color: '--chart-red', shape: 'dashed' });
   }
   list.replaceChildren(...items.map((item) => {
     const li = document.createElement('li');
@@ -74,11 +74,11 @@ const guides = {
     ctx.save();
     ctx.font = 'bold 12px system-ui, sans-serif';
     ctx.fillStyle = opts.colors.text;
-    opts.times.forEach((t, i) => {
-      if (berlinParts(t).hour !== 0) return;
+    opts.times.forEach((time, i) => {
+      if (berlinParts(time).hour !== 0) return;
       const px = x.getPixelForValue(i);
       line(px, a.top, px, a.bottom, opts.colors.day, 2);
-      if (px < a.right - 20) ctx.fillText(weekday.format(t), px + 4, a.top + 12);
+      if (px < a.right - 20) ctx.fillText(opts.weekday(time), px + 4, a.top + 12);
     });
     if (opts.zero) line(a.left, y.getPixelForValue(0), a.right, y.getPixelForValue(0), opts.colors.zero, 2);
     if (opts.thresholds) {
@@ -134,7 +134,7 @@ export function renderChart(canvas, tab, slots, series) {
   }
   chart = new window.Chart(canvas, {
     data: {
-      labels: times.map((t) => `${weekday.format(t)} ${hourLabel(t)}`),
+      labels: times.map((time) => `${t().weekday(time)} ${hourLabel(time)}`),
       datasets: series.map((s) => ({
         type: s.type ?? 'line',
         label: `${s.label} (${s.unit})`,
@@ -152,6 +152,8 @@ export function renderChart(canvas, tab, slots, series) {
     },
     options: {
       maintainAspectRatio: false,
+      // Without it Chart.js formats tooltips and ticks as the browser does; German keeps doing that.
+      ...(t().lang !== 'de' && { locale: t().locale }),
       animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 250 },
       interaction: { mode: 'index', intersect: false },
       plugins: {
@@ -166,7 +168,7 @@ export function renderChart(canvas, tab, slots, series) {
         },
         backdrop: { color: css('--surface') },
         guides: {
-          times, zero: tab === 'temp', thresholds: tab === 'wind',
+          times, weekday: t().weekday, zero: tab === 'temp', thresholds: tab === 'wind',
           colors: {
             text, day: css('--chart-day'), zero: css('--chart-zero'), yellow: css('--chart-yellow'), red: css('--chart-red'),
           },
@@ -182,11 +184,11 @@ export function renderChart(canvas, tab, slots, series) {
 function summary(slots, series) {
   const parts = series.map((s) => {
     const values = s.data.filter((v) => typeof v === 'number');
-    if (!values.length) return `${s.label}: keine Daten`;
-    if (s.type === 'bar') return `${s.label}: Summe ${fmt(values.reduce((a, b) => a + b, 0), 1)} ${s.unit}`;
-    return `${s.label}: ${fmt(Math.min(...values))} bis ${fmt(Math.max(...values))} ${s.unit}`;
+    if (!values.length) return t().noValues(s.label);
+    if (s.type === 'bar') return t().valueSum(s.label, fmt(values.reduce((a, b) => a + b, 0), 1), s.unit);
+    return t().valueRange(s.label, fmt(Math.min(...values)), fmt(Math.max(...values)), s.unit);
   });
-  return `Diagramm der nächsten ${slots.length} Stunden. ${parts.join('. ')}. Einzelwerte stehen in der Tabelle darunter.`;
+  return t().chartSummary(slots.length, parts.join('. '));
 }
 
 export function renderTable(table, slots, series) {
@@ -196,10 +198,10 @@ export function renderTable(table, slots, series) {
     return el;
   };
   const head = document.createElement('tr');
-  head.append(cell('th', 'Zeit'), ...series.map((s) => cell('th', `${s.label} (${s.unit})`)));
+  head.append(cell('th', t().timeColumn), ...series.map((s) => cell('th', `${s.label} (${s.unit})`)));
   const rows = slots.map((slot, i) => {
     const tr = document.createElement('tr');
-    tr.append(cell('td', `${weekday.format(slot.time)} ${hourLabel(slot.time)}`), ...series.map((s) => cell('td', fmt(s.data[i], s.digits))));
+    tr.append(cell('td', `${t().weekday(slot.time)} ${hourLabel(slot.time)}`), ...series.map((s) => cell('td', fmt(s.data[i], s.digits))));
     return tr;
   });
   table.replaceChildren(head, ...rows);

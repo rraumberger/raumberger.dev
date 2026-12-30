@@ -1,6 +1,6 @@
 const CACHE = 'bergwetter:shell-v1';
 const SHELL = [
-  './', 'style.css', 'app.js', 'logic.js', 'api.js', 'store.js', 'charts.js', 'icons.js',
+  './', 'style.css', 'app.js', 'logic.js', 'api.js', 'store.js', 'charts.js', 'icons.js', 'i18n.js', 'lang.js',
   'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'lib/bootstrap.min.css', 'lib/chart.umd.min.js',
 ];

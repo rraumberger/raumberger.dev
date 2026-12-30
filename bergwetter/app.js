@@ -1,7 +1,11 @@
+// First, so that the language is chosen before anything is worded.
+import './lang.js';
+import { t } from './i18n.js';
 import {
-  PRECIPITATION_LABELS, RED_KMH, START_MOUNTAIN, YELLOW_KMH, ZONE, ageText, berlinParts, compass, computeWarnings, currentIndex, daySummary,
-  freeWindAt, freeWindApplies, hourSlots, levelList, mountainId, nearestLevel, osmUrl, parseWebcams, pickWebcams, precipitationType,
-  rankResults, searchTerm, summitLabel, weather, webUrl, webcamDetails, webcamMapUrl, webcamTitle, windSeverity,
+  RED_KMH, START_MOUNTAIN, YELLOW_KMH, ageText, berlinParts, compass, computeWarnings, currentIndex, daySummary,
+  freeWindAt, freeWindApplies, hourSlots, kindKey, levelLabel, levelList, mountainId, nearestLevel, osmUrl, parseWebcams, pickWebcams,
+  placeName, precipitationType, rankResults, regionText, searchTerm, weather, webUrl, webcamDetails, webcamMapUrl, webcamTitle,
+  windSeverity,
 } from './logic.js';
 import { fetchLevels, fetchPlaces, fetchTerrain, fetchWind } from './api.js';
 import { chartSeries, renderChart, renderLegend, renderTable } from './charts.js';
@@ -42,16 +46,11 @@ function el(tag, props = {}, ...children) {
 
 const metres = (v) => `${Math.round(v)} m`;
 const num = (v, digits = 0) => (typeof v === 'number'
-  ? (Number(v.toFixed(digits)) || 0).toLocaleString('de-DE', { maximumFractionDigits: digits })
+  ? (Number(v.toFixed(digits)) || 0).toLocaleString(t().locale, { maximumFractionDigits: digits })
   : '–');
-const timeFmt = new Intl.DateTimeFormat('de-DE', { timeZone: ZONE, hour: '2-digit', minute: '2-digit' });
-const dayTimeFmt = new Intl.DateTimeFormat('de-DE', { timeZone: ZONE, weekday: 'short', hour: '2-digit', minute: '2-digit' });
-const dateTimeFmt = new Intl.DateTimeFormat('de-DE', { timeZone: ZONE, day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-const dayFmt = new Intl.DateTimeFormat('de-DE', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric' });
 function when(ms) {
-  if (ms <= Date.now()) return 'jetzt';
-  const today = berlinParts(ms).date === berlinParts(Date.now()).date;
-  return `${today ? `heute ${timeFmt.format(ms)}` : dayTimeFmt.format(ms)} Uhr`;
+  if (ms <= Date.now()) return t().now;
+  return t().when(ms, berlinParts(ms).date === berlinParts(Date.now()).date);
 }
 
 /* Loading */
@@ -87,7 +86,7 @@ async function load({ force = false } = {}) {
     && currentIndex(state.data.levels[0].data) >= 0;
   if (fresh && !force) {
     state.loading = false;
-    state.problem = navigator.onLine ? '' : 'Du bist offline.';
+    state.problem = navigator.onLine ? '' : t().offline;
     renderStatus();
     return;
   }
@@ -109,7 +108,7 @@ async function load({ force = false } = {}) {
       }
     }
     const summit = { ...mountain, elevation };
-    const levels = levelList(elevation, valley, summitLabel(mountain.kind));
+    const levels = levelList(elevation, valley, mountain.kind);
     const [responses, wind] = await Promise.all([
       fetchLevels(summit, levels.map((l) => l.height), signal),
       // Without the free-air wind the rest is still worth showing.
@@ -125,7 +124,7 @@ async function load({ force = false } = {}) {
       wind: wind ?? state.data?.wind ?? null,
     };
     if (state.levelKey !== 'custom' && !levels.some((l) => l.key === state.levelKey)) state.levelKey = 'summit';
-    state.problem = wind ? '' : 'Der Höhenwind konnte nicht aktualisiert werden.';
+    state.problem = wind ? '' : t().windNotUpdated;
     store.write('last', summit);
     store.writeData(id, state.data);
     state.loading = false;
@@ -135,10 +134,10 @@ async function load({ force = false } = {}) {
     if (run !== loadRun) return;
     state.loading = false;
     state.problem = error.status === 429
-      ? 'Zu viele Anfragen an den Wetterdienst. Bitte warte kurz.'
+      ? t().tooManyRequests
       : error.status || navigator.onLine
-        ? 'Der Wetterdienst ist derzeit nicht erreichbar.'
-        : 'Du bist offline.';
+        ? t().serviceDown
+        : t().offline;
     render();
   }
 }
@@ -162,7 +161,7 @@ async function loadCustom(height) {
     state.custom = null;
     state.levelKey = nearest.key;
     render();
-    $('level-status').textContent = `${height} m konnte nicht geladen werden (keine Verbindung). Angezeigt wird die nächste gespeicherte Stufe: ${nearest.label}.`;
+    $('level-status').textContent = t().levelFailed(height, levelLabel(nearest, state.mountain.kind));
   }
 }
 
@@ -189,33 +188,33 @@ function renderStatus() {
   let text = '';
   const expired = data && currentIndex(activeLevel().data) < 0;
   if (expired) {
-    text = `${problem} Die gespeicherten Daten (geladen ${ageText(Date.now() - data.savedAt)}) sind zu alt und reichen nicht bis zur aktuellen Stunde.`;
+    text = `${problem} ${t().expired(ageText(Date.now() - data.savedAt))}`;
   } else if (problem && data) {
-    text = `${problem} Gespeicherte Daten, geladen ${ageText(Date.now() - data.savedAt)}.`;
+    text = `${problem} ${t().storedData(ageText(Date.now() - data.savedAt))}`;
   } else if (problem) {
-    text = `${problem} Für ${mountain.name} sind noch keine Daten gespeichert.`;
+    text = `${problem} ${t().noData(placeName(mountain))}`;
   } else if (loading) {
-    text = 'Wetterdaten werden geladen …';
+    text = t().loading;
   }
   text = text.trim();
   if ($('notice-text').textContent !== text) $('notice-text').textContent = text;
   $('notice').hidden = !text;
   $('retry').hidden = loading || !(problem || expired);
-  const info = [mountain.region, mountain.elevation != null ? metres(mountain.elevation) : null];
+  const info = [regionText(mountain), mountain.elevation != null ? metres(mountain.elevation) : null];
   const today = data && berlinParts(data.savedAt).date === berlinParts(Date.now()).date;
   $('place-info').textContent = info.filter(Boolean).join(' · ');
-  $('place-age').textContent = data ? `Stand ${(today ? timeFmt : dateTimeFmt).format(data.savedAt)} Uhr` : '';
+  $('place-age').textContent = data ? t().asOf(data.savedAt, today) : '';
 }
 
 function renderPlace() {
   const m = state.mountain;
-  $('place-name').textContent = m.name;
+  $('place-name').textContent = placeName(m);
   const favorite = store.readFavorites().some((f) => mountainId(f) === mountainId(m));
   const button = $('fav');
   button.hidden = m.kind === 'gps';
   button.setAttribute('aria-pressed', String(favorite));
-  button.setAttribute('aria-label', favorite ? `${m.name} aus den Favoriten entfernen` : `${m.name} zu den Favoriten hinzufügen`);
-  button.replaceChildren(icon('star'), favorite ? 'Gemerkt' : 'Merken');
+  button.setAttribute('aria-label', favorite ? t().removeFavorite(placeName(m)) : t().addFavorite(placeName(m)));
+  button.replaceChildren(icon('star'), favorite ? t().saved : t().save);
 }
 
 function renderFavorites() {
@@ -223,7 +222,7 @@ function renderFavorites() {
   $('favorites').replaceChildren(...store.readFavorites().map((m) => el('li', {},
     el('button', {
       type: 'button',
-      textContent: m.name,
+      textContent: placeName(m),
       'aria-current': String(mountainId(m) === current),
       onclick: () => selectMountain(m),
     }))));
@@ -232,11 +231,12 @@ function renderFavorites() {
 function renderLevels() {
   const { levels, valley } = state.data;
   const box = $('level-buttons');
-  const signature = levels.map((l) => l.label).join('|');
+  const labels = levels.map((l) => levelLabel(l, state.mountain.kind));
+  const signature = labels.join('|');
   if (box.dataset.signature !== signature) {
     box.dataset.signature = signature;
-    box.replaceChildren(...levels.map((l) => el('button', {
-      type: 'button', textContent: l.label, 'data-key': l.key, onclick: () => chooseLevel(l.key),
+    box.replaceChildren(...levels.map((l, i) => el('button', {
+      type: 'button', textContent: labels[i], 'data-key': l.key, onclick: () => chooseLevel(l.key),
     })));
   }
   for (const b of box.children) b.setAttribute('aria-pressed', String(b.dataset.key === state.levelKey));
@@ -254,7 +254,7 @@ function renderLevels() {
 
 function showSliderValue(height) {
   $('slider-value').textContent = `${height} m`;
-  $('slider').setAttribute('aria-valuetext', `${height} Meter`);
+  $('slider').setAttribute('aria-valuetext', t().heightValue(height));
 }
 
 function windArrow(direction) {
@@ -276,30 +276,30 @@ function renderCurrent(level, slot, free) {
   const summit = summitData();
   const summitSlot = hourSlots(summit, currentIndex(summit), 1)[0];
   const type = precipitationType(slot);
-  const amounts = [slot.rain > 0 ? `${num(slot.rain, 1)} mm Regen` : null, slot.snow > 0 ? `${num(slot.snow, 1)} cm Schnee` : null]
+  const amounts = [slot.rain > 0 ? t().rainAmount(num(slot.rain, 1)) : null, slot.snow > 0 ? t().snowAmount(num(slot.snow, 1)) : null]
     .filter(Boolean).join(', ');
 
   const facts = el('dl', { className: 'facts' },
-    fact('Bodenwind', [windArrow(slot.windDir), `${num(slot.windSpeed)} km/h`, span(`aus ${compass(slot.windDir)}`)]),
-    fact('Böen', [icon('wind'), `${num(slot.gust)} km/h`]));
+    fact(t().surfaceWind, [windArrow(slot.windDir), `${num(slot.windSpeed)} km/h`, span(t().from(compass(slot.windDir)))]),
+    fact(t().gusts, [icon('wind'), `${num(slot.gust)} km/h`]));
   if (free) {
-    facts.append(fact(`Höhenwind auf ${level.height} m`,
-      [windArrow(free.direction), `${num(free.speed)} km/h`, span(`aus ${compass(free.direction)}`)],
-      'Wind der freien Atmosphäre in dieser Höhe. An ausgesetzten Graten und Gipfeln meist realistischer als der Bodenwind.', true));
+    facts.append(fact(t().freeWindAtHeight(level.height),
+      [windArrow(free.direction), `${num(free.speed)} km/h`, span(t().from(compass(free.direction)))],
+      t().freeWindNote, true));
   }
   facts.append(
-    fact('Niederschlag (diese Stunde)', [PRECIPITATION_LABELS[type], amounts ? span(amounts) : null].filter(Boolean)),
-    fact('Bewölkung', [`${num(slot.cloud)} %`]));
+    fact(t().precipitationNow, [t().precipitation[type], amounts ? span(amounts) : null].filter(Boolean)),
+    fact(t().cloudCover, [`${num(slot.cloud)} %`]));
 
   $('current').replaceChildren(el('div', { className: 'current-card' },
     el('div', { className: 'now' }, icon(sky.icon, 'big'),
       el('div', {},
         el('p', { className: 'temp', textContent: `${num(slot.temp)} °C` }),
         el('p', { textContent: sky.text }),
-        el('p', { textContent: `gefühlt ${num(slot.feels)} °C · auf ${level.height} m` }))),
-    el('p', { className: 'freezing' }, 'Nullgradgrenze',
+        el('p', { textContent: t().feelsLike(num(slot.feels), level.height) }))),
+    el('p', { className: 'freezing' }, t().freezingLevel,
       el('b', { textContent: summitSlot?.freezing != null ? metres(Math.round(summitSlot.freezing / 10) * 10) : '–' }),
-      el('small', { textContent: `Modellwert ${{ gps: 'am Standort', place: 'für den Ort' }[state.mountain.kind] ?? 'am Gipfelpunkt'}, unabhängig von der gewählten Höhe` })),
+      el('small', { textContent: t().freezingNote(t().freezingAt[kindKey(state.mountain.kind)]) })),
     facts));
 }
 
@@ -322,16 +322,16 @@ function renderWarnings(level, start) {
   const { wind, thunder } = computeWarnings(hours, codeSeries);
   const boxes = [];
   if (thunder) {
-    boxes.push(warningBox('red', 'thunder', 'Gewittergefahr', `Gewitter gemeldet, erstmals ${when(thunder.time)} (in mindestens einer Höhenstufe).`));
+    boxes.push(warningBox('red', 'thunder', t().thunderTitle, t().thunderText(when(thunder.time))));
   }
   if (wind) {
-    boxes.push(warningBox(wind.severity, 'warning', wind.severity === 'red' ? 'Sturmwarnung' : 'Starker Wind',
-      `Bis ${num(Math.max(Math.round(wind.value), (wind.severity === 'red' ? RED_KMH : YELLOW_KMH) + 1))} km/h (${wind.source}) auf ${level.height} m, ${when(wind.time)}.`));
+    const speed = num(Math.max(Math.round(wind.value), (wind.severity === 'red' ? RED_KMH : YELLOW_KMH) + 1));
+    boxes.push(warningBox(wind.severity, 'warning', t().windTitle[wind.severity], t().windText(speed, wind.source, level.height, when(wind.time))));
   }
   if (!boxes.length) {
     const noFree = useFree && hours.some((h) => h.free === null);
-    boxes.push(warningBox('none', 'info', 'Keine Schwellenwerte überschritten',
-      `In den nächsten ${hours.length} Stunden liegen Wind und Wettercodes für ${level.height} m unter den Warnschwellen.${noFree ? ' Achtung: Höhenwind fehlt ganz oder teilweise und ist nicht berücksichtigt.' : ''}`));
+    boxes.push(warningBox('none', 'info', t().noWarningTitle,
+      `${t().noWarningText(hours.length, level.height)}${noFree ? ` ${t().noFreeWind}` : ''}`));
   }
   // Only touch the live region when something changed, so screen readers do not repeat it.
   const box = $('warnings');
@@ -371,15 +371,15 @@ function renderDays(level) {
     const summary = daySummary(slots, date, now, freeAt);
     return el('li', {}, icon(sky.icon),
       el('div', {},
-        el('p', { className: 'day', textContent: date === today ? 'Heute' : dayFmt.format(new Date(`${date}T12:00:00Z`)) }),
+        el('p', { className: 'day', textContent: date === today ? t().today : t().day(new Date(`${date}T12:00:00Z`)) }),
         el('p', { className: 'sky', textContent: sky.text })),
       el('p', { className: 'range' },
         span(`${num(daily.temperature_2m_min[i])}°`), ` / ${num(daily.temperature_2m_max[i])}°`),
       el('p', { className: 'details' },
-        el('span', { className: severity ? `windy ${severity}` : '', textContent: `Böen ${num(gust)} km/h${severity ? (severity === 'red' ? ' (Sturm)' : ' (stark)') : ''}` }),
-        span(`Schnee ${num(daily.snowfall_sum[i], 1)} cm`),
-        span(`Regen ${num(rain, 1)} mm`),
-        span(`Sonne ${num(daily.sunshine_duration[i] / 3600, 1)} h`)),
+        el('span', { className: severity ? `windy ${severity}` : '', textContent: t().dayGust(num(gust), severity) }),
+        span(t().daySnow(num(daily.snowfall_sum[i], 1))),
+        span(t().dayRain(num(rain, 1))),
+        span(t().daySun(num(daily.sunshine_duration[i] / 3600, 1)))),
       // Keeps "85 km/h" from being split across lines.
       summary ? el('p', { className: 'summary', textContent: summary.replace(/ km\/h/g, '\u00a0km\u2060/\u2060h') }) : null);
   });
@@ -404,7 +404,7 @@ function loadWebcams() {
 function externalLink(href, ...lines) {
   if (!webUrl(href)) return null;
   return el('a', { href, target: '_blank', rel: 'noopener noreferrer' },
-    el('div', {}, ...lines, el('span', { className: 'visually-hidden', textContent: '(externe Seite, öffnet in neuem Tab)' })),
+    el('div', {}, ...lines, el('span', { className: 'visually-hidden', textContent: t().externalPage })),
     icon('external'));
 }
 
@@ -422,8 +422,8 @@ function renderWebcams() {
     el('small', { textContent: c.host })))));
   $('cams-none').hidden = !webcams || found.length > 0;
   $('cams-note').hidden = !found.length;
-  $('cams-map').replaceChildren(externalLink(webcamMapUrl(mountain), el('b', { textContent: 'Alle Webcams auf der Karte (opencctv.org)' })));
-  $('cams-osm').replaceChildren(externalLink(osmUrl(mountain), el('b', { textContent: 'Umgebung auf OpenStreetMap ansehen' })));
+  $('cams-map').replaceChildren(externalLink(webcamMapUrl(mountain), el('b', { textContent: t().allWebcams })));
+  $('cams-osm').replaceChildren(externalLink(osmUrl(mountain), el('b', { textContent: t().osmLink })));
 }
 
 function render() {
@@ -491,7 +491,7 @@ async function search(query) {
   searchAbort?.abort();
   searchAbort = new AbortController();
   const { signal } = searchAbort;
-  $('search-status').textContent = 'Suche …';
+  $('search-status').textContent = t().searching;
   try {
     const found = rankResults(await fetchPlaces(searchTerm(query), signal));
     if (signal.aborted) return;
@@ -505,12 +505,12 @@ async function search(query) {
     input.setAttribute('aria-expanded', String(found.length > 0));
     input.removeAttribute('aria-activedescendant');
     $('search-status').textContent = found.length
-      ? `${found.length} Treffer`
-      : 'Nichts gefunden. Gesucht wird nur in den Alpen; probiere eine andere Schreibweise.';
+      ? t().resultCount(found.length)
+      : t().nothingFound;
   } catch (error) {
     if (signal.aborted) return;
     closeResults();
-    $('search-status').textContent = 'Die Suche ist gerade nicht erreichbar.';
+    $('search-status').textContent = t().searchDown;
   }
 }
 
@@ -550,26 +550,21 @@ gps.addEventListener('click', () => {
   closeResults();
   const status = $('search-status');
   if (!navigator.geolocation) {
-    status.textContent = 'Dieses Gerät unterstützt keine Standortbestimmung.';
+    status.textContent = t().gpsUnsupported;
     return;
   }
-  status.textContent = 'Standort wird bestimmt …';
+  status.textContent = t().gpsLocating;
   gps.disabled = true;
   navigator.geolocation.getCurrentPosition(({ coords }) => {
     gps.disabled = false;
     status.textContent = '';
     const lat = Number(coords.latitude.toFixed(3));
     const lon = Number(coords.longitude.toFixed(3));
-    selectMountain({
-      name: 'Mein Standort', region: `${num(lat, 3)}° N, ${num(lon, 3)}° O`, lat, lon, elevation: null, kind: 'gps',
-    });
+    // Name and coordinate line are worded when shown.
+    selectMountain({ name: '', lat, lon, elevation: null, kind: 'gps' });
   }, (error) => {
     gps.disabled = false;
-    status.textContent = {
-      1: 'Der Zugriff auf den Standort wurde abgelehnt. Du kannst ihn in den Browser-Einstellungen erlauben.',
-      2: 'Der Standort ist gerade nicht verfügbar.',
-      3: 'Die Standortbestimmung hat zu lange gedauert. Bitte versuche es noch einmal.',
-    }[error.code] ?? 'Der Standort konnte nicht bestimmt werden.';
+    status.textContent = { 1: t().gpsDenied, 2: t().gpsUnavailable, 3: t().gpsTimeout }[error.code] ?? t().gpsFailed;
   }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
 });
 
@@ -646,7 +641,7 @@ function refreshIfStale() {
 document.addEventListener('visibilitychange', refreshIfStale);
 window.addEventListener('online', () => load({ force: true }));
 window.addEventListener('offline', () => {
-  state.problem = 'Du bist offline.';
+  state.problem = t().offline;
   renderStatus();
 });
 setInterval(() => {
